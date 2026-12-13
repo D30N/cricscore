@@ -364,6 +364,15 @@ function fetchTournament(code){
   return api("/rest/v1/cric_tournaments?code=eq."+encodeURIComponent(code)+"&select=code,name,state,updated_at")
     .then(function(rows){return rows&&rows.length?rows[0]:null});
 }
+function normalizeState(row){
+  var st=(row&&row.state&&typeof row.state==="object")?row.state:{};
+  if(!st.tournament||typeof st.tournament!=="object")st.tournament={name:(row&&row.name)||st.name||"Tournament",defaultOvers:st.defaultOvers||5};
+  if(!st.tournament.name)st.tournament.name=(row&&row.name)||"Tournament";
+  if(!st.tournament.defaultOvers)st.tournament.defaultOvers=5;
+  if(!Array.isArray(st.teams))st.teams=[];
+  if(!Array.isArray(st.matches))st.matches=[];
+  return st;
+}
 function pinKey(){return "cric_pin_"+CODE}
 function getPin(){try{return sessionStorage.getItem(pinKey())}catch(e){return null}}
 function setPin(p){try{p?sessionStorage.setItem(pinKey(),p):sessionStorage.removeItem(pinKey())}catch(e){}}
@@ -438,7 +447,7 @@ function startPolling(){
     fetchTournament(CODE).then(function(row){
       if(!row)return;
       if(row.updated_at!==lastUpdated){
-        lastUpdated=row.updated_at;S=row.state;render();
+        lastUpdated=row.updated_at;S=normalizeState(row);render();
       }
     }).catch(function(){});
   },3000);
@@ -1204,7 +1213,7 @@ function init(){
         '<button class="btn block" onclick="location.search=\'\'">← Home</button></div>';
       return;
     }
-    S=row.state;lastUpdated=row.updated_at;
+    S=normalizeState(row);lastUpdated=row.updated_at;
     rememberRecent(code,S.tournament.name);
     var fresh=false;
     try{fresh=sessionStorage.getItem("cric_share_"+code)==="1"}catch(e){}
