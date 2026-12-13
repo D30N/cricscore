@@ -601,7 +601,7 @@ function render(){
   }else{
     h+='<nav class="tabs">'+
       tabBtn("live","Live",tab)+tabBtn("matches","Matches",tab)+
-      tabBtn("points","Points Table",tab)+tabBtn("stats","Stats",tab)+
+      tabBtn("points","Table",tab)+tabBtn("stats","Stats",tab)+
       '<button class="scorerbtn" id="unlock-btn">Scorer</button></nav>';
     h+='<div id="content"></div>';
     app.innerHTML=h;
@@ -819,7 +819,7 @@ function renderMatches(){
 }
 function renderPoints(){
   var rows=pointsTable(S);
-  var h='<div class="card"><h2>'+icn("points")+'Points Table</h2>';
+  var h='<div class="card"><h2>'+icn("points")+'Table</h2>';
   if(!rows.length)h+='<div class="empty">No teams yet.</div>';
   else{
     h+='<div class="scrollx"><table><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>NR</th><th>Pts</th><th>NRR</th></tr>';
