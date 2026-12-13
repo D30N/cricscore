@@ -391,7 +391,7 @@ var SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIs
 var app=document.getElementById("app");
 var CODE=null,S=null,mode="viewer",tab="live",scorerTab="score",selMatchId=null;
 var pollTimer=null,saveTimer=null,saveState="idle",lastUpdated=null,pendingExtra=null;
-function icn(n,cls){return '<img class="icn'+(cls?" "+cls:"")+'" src="icons/'+n+'.png" alt="">'}
+function icn(n,cls){return '<img class="icn'+(cls?" "+cls:"")+'" src="icons/'+n+'.png?v=3" alt="">'}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
 function api(path,opts){
@@ -811,9 +811,9 @@ function renderPoints(){
 }
 function renderStats(){
   var st=playerStats(S),h="";
-  if(st.batting.length)h+='<div class="card" style="text-align:center"><img class="icn lg" src="icons/orange-cap.png" alt=""><b style="color:var(--gold);font-size:18px">Orange Cap — '+esc(st.batting[0].name)+"</b>"+
+  if(st.batting.length)h+='<div class="card" style="text-align:center"><img class="icn lg" src="icons/orange-cap.png?v=3" alt=""><b style="color:var(--gold);font-size:18px">Orange Cap — '+esc(st.batting[0].name)+"</b>"+
     '<div class="meta">'+esc(teamName(S,st.batting[0].teamId))+" · "+st.batting[0].runs+" runs</div></div>";
-  if(st.bowling.length&&st.bowling[0].wkts>0)h+='<div class="card" style="text-align:center"><img class="icn lg" src="icons/purple-cap.png" alt=""><b style="color:var(--gold);font-size:18px">Purple Cap — '+esc(st.bowling[0].name)+"</b>"+
+  if(st.bowling.length&&st.bowling[0].wkts>0)h+='<div class="card" style="text-align:center"><img class="icn lg" src="icons/purple-cap.png?v=3" alt=""><b style="color:var(--gold);font-size:18px">Purple Cap — '+esc(st.bowling[0].name)+"</b>"+
     '<div class="meta">'+esc(teamName(S,st.bowling[0].teamId))+" · "+st.bowling[0].wkts+" wickets</div></div>";
   h+='<div class="card"><h2>'+icn("bat")+'Batting</h2>';
   if(!st.batting.length)h+='<div class="empty">No batting stats yet.</div>';
