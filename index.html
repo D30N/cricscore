@@ -356,6 +356,7 @@ function pointsTable(S){
   S.teams.forEach(function(t){rows[t.id]={teamId:t.id,name:t.name,p:0,w:0,l:0,t:0,nr:0,pts:0,rf:0,of:0,ra:0,oa:0}});
   S.matches.forEach(function(m){
     if(m.status!=="completed")return;
+    if(/^(semi|final)/i.test(m.label||""))return;
     var A=rows[m.teamAId],B=rows[m.teamBId];if(!A||!B)return;
     A.p++;B.p++;
     if(m.nr){A.nr++;B.nr++;A.pts++;B.pts++;return}
