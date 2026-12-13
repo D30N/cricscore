@@ -203,7 +203,7 @@ details.sc-card[open]>summary .sc-head::after{content:"▴"}
 .sc-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px}
 .sc-foot .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sc-foot .mut{color:#b9d6d8}
-  if(yetToBat.length)h+='<p class="sc-ytb"><b style="color:var(--ink)">'+(m.status==="completed"?"Didn\u2019t bat:":"Yet to bat:")+'</b> <span style="color:var(--muted)">'+yetToBat.map(function(r){return esc(r.name)}).join(", ")+"</span></p>";
+.sc-ytb{margin-top:12px;background:rgba(255,210,31,.08);border:1px solid rgba(255,210,31,.25);border-radius:12px;padding:11px 14px;font-size:14.5px;line-height:1.5}
 .sc-body h3{margin:18px 0 8px;font-size:17px}
 </style>
 </head>
