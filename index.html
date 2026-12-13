@@ -112,52 +112,12 @@ footer a{color:var(--blue);text-decoration:underline}
 .playerrow button{background:none;border:0;color:var(--red);font-size:18px;cursor:pointer;padding:4px 8px}
 .small{font-size:13px;color:var(--muted);line-height:1.55}
 .mt10{margin-top:10px}
-
-/* ===== premium redesign (2026-12-13, approved mockup) ===== */
-body{background:radial-gradient(700px 260px at 6% -60px,rgba(125,190,255,.32),transparent 60%),radial-gradient(700px 260px at 94% -60px,rgba(125,190,255,.32),transparent 60%),linear-gradient(180deg,#0a2242,#04101f 380px)}
-.logo{font-size:42px;font-style:italic}
-.swoosh{width:160px;height:5px;margin:2px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent);border-radius:50%}
-.tag{font-size:15px;color:#c7d6ea;margin-top:8px}
-h1.tname{font-size:29px;color:#fff;margin-top:18px}
-h1.tname .laurel{color:#e8b93c;font-size:21px}
-.codepill{display:flex;justify-content:center;align-items:center;gap:8px;width:fit-content;max-width:100%;margin:12px auto 0;padding:7px 16px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(10,37,64,.7);font-size:15px;color:#c7d6ea;flex-wrap:wrap}
-.codepill b{color:var(--gold);letter-spacing:1px}
-.codepill .copycode{font-size:13px;padding:3px 12px;margin-left:0;font-weight:700}
-.card{background:linear-gradient(180deg,rgba(18,58,99,.55),rgba(6,24,45,.88));border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
-.card h2{color:#fff}
-nav.tabs button{background:linear-gradient(180deg,#14365e,#0d2a4a);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:13px 10px}
-nav.tabs button.on{background:linear-gradient(180deg,#ffe14d,#ffc400);border-color:var(--gold);box-shadow:0 0 18px rgba(255,210,31,.45)}
-nav.tabs button.scorerbtn{background:linear-gradient(180deg,#14365e,#0d2a4a);color:var(--gold)}
-.livecard{border:1.5px solid var(--gold);border-radius:20px;box-shadow:0 0 22px rgba(255,210,31,.18)}
-.liverow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.livebadge{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(90deg,#1d7a3a,#c81e1e 55%);border-radius:999px;padding:5px 14px 5px 8px;font-weight:900;font-size:14px;letter-spacing:1px;color:#fff}
-.livebadge i{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
-.matchmeta{color:#c7d6ea;font-size:14.5px}
-.scorebox{margin-top:14px;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:16px;background:linear-gradient(120deg,rgba(13,42,74,.92),rgba(6,24,45,.65))}
-.teamline{font-size:25px;border-left:4px solid var(--gold);padding-left:10px;word-break:break-word}
-.bigscore{font-size:58px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:4px}
-.ovpill{border:1.5px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 14px;font-size:17px;font-weight:700;color:#fff}
-.crrpill{display:inline-block;margin-top:10px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 14px;color:#c7d6ea;font-size:15px}
-.crrpill b{color:#fff}
-.batline{margin-top:14px;font-size:17px;line-height:1.65;color:var(--ink);word-break:break-word}
-.bowlline{border-top:1px solid rgba(255,255,255,.18);margin-top:10px;padding-top:10px;font-size:17px;color:var(--ink);word-break:break-word}
-.sect{margin-top:18px;font-size:17px;font-weight:800;border-left:4px solid var(--gold);padding-left:10px;color:#fff}
-.chips{gap:9px;margin-top:10px;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;background:rgba(6,24,45,.55)}
-.chip{width:46px;height:46px;min-width:46px;padding:0;border-radius:50%;font-size:17px;background:radial-gradient(circle at 35% 30%,#1d4a7a,#0d2a4a);border:1.5px solid rgba(255,255,255,.35)}
-.chip.b4,.chip.b6{background:radial-gradient(circle at 35% 30%,#ffe14d,#ffc400);color:#06121f;border-color:var(--gold);box-shadow:0 0 14px rgba(255,210,31,.5)}
-.chip.w{background:radial-gradient(circle at 35% 30%,#ef4444,#991b1b);color:#fff;border-color:#f87171}
-.chip.ex{background:transparent;border-style:dashed;font-size:13px}
-.btn{border-radius:12px}
-.btn:not(.ghost):not(.blue):not(.green):not(.red){background:linear-gradient(180deg,#ffe14d,#ffc400);box-shadow:0 0 16px rgba(255,210,31,.3)}
-input,select,textarea{border-radius:12px}
-@media(max-width:480px){.logo{font-size:36px}.bigscore{font-size:50px}.chip{width:42px;height:42px;min-width:42px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
 <div class="logo">🏏 Cric<span>Score</span></div>
-<div class="swoosh"></div>
 <div class="tag">Live cricket scoring for local tournaments</div>
 </header>
 <div id="app"><div class="empty">Loading…</div></div>
@@ -560,7 +520,7 @@ function createTournament(){
 function liveMatch(){return S.matches.filter(function(m){return m.status==="live"})[0]||null}
 function render(){
   if(!S)return;
-  var h='<h1 class="tname"><span class="laurel">🌿</span> '+esc(S.tournament.name)+' <span class="laurel">🌿</span></h1><div class="codepill">Code: <b>'+esc(CODE)+'</b><button class="copycode" id="code-copy">⧉ Copy</button> · '+S.tournament.defaultOvers+' overs</div>';
+  var h='<h1 class="tname">'+esc(S.tournament.name)+'</h1><div class="sub">Code: <b style="color:var(--gold);letter-spacing:1px">'+esc(CODE)+'</b><button class="copycode" id="code-copy">Copy</button> · '+S.tournament.defaultOvers+' overs</div>';
   var showShare=false;
   try{showShare=sessionStorage.getItem("cric_share_"+CODE)==="1"}catch(e){}
   if(showShare)h+=sharePanelHtml();
@@ -578,8 +538,8 @@ function render(){
     else renderScorerMatches();
   }else{
     h+='<nav class="tabs">'+
-      tabBtn("live","((•)) Live",tab)+tabBtn("matches","🏆 Matches",tab)+
-      tabBtn("points","▤ Points Table",tab)+tabBtn("stats","📊 Stats",tab)+
+      tabBtn("live","Live",tab)+tabBtn("matches","Matches",tab)+
+      tabBtn("points","Points Table",tab)+tabBtn("stats","Stats",tab)+
       '<button class="scorerbtn" id="unlock-btn">✏️ Scorer</button></nav>';
     h+='<div id="content"></div>';
     app.innerHTML=h;
@@ -675,33 +635,28 @@ function liveCardHtml(m){
   if(!inn)return '<div class="card"><div class="empty">Match is about to start…</div></div>';
   var s=inningsSummary(inn);
   var crr=s.legal?(s.runs/(s.legal/6)).toFixed(2):"0.00";
-  var h='<div class="card livecard">';
-  h+='<div class="liverow"><span class="livebadge"><i></i>LIVE</span><span class="matchmeta">'+(m.label?esc(m.label)+" · ":"")+m.overs+" overs"+
-     (m.toss?" · Toss: "+esc(teamName(S,m.toss.winnerId))+" chose to "+(m.toss.decision==="bat"?"bat":"bowl"):"")+"</span></div>";
+  var h='<div class="card">';
+  h+='<div class="meta"><span class="live-dot"></span><b style="color:var(--red)">LIVE</b>'+(m.label?" · "+esc(m.label):"")+" · "+m.overs+" overs"+
+     (m.toss?" · Toss: "+esc(teamName(S,m.toss.winnerId))+" chose to "+(m.toss.decision==="bat"?"bat":"bowl"):"")+"</div>";
   if(m.innings.length===2&&!m.abandoned){
     var s1=inningsSummary(m.innings[0]);
     h+='<div class="meta">'+esc(teamName(S,m.innings[0].battingTeamId))+" "+s1.runs+"/"+s1.wkts+" ("+s1.overs+" ov)</div>";
   }
-  h+='<div class="scorebox"><div class="teamline">'+esc(teamName(S,inn.battingTeamId))+"</div>";
-  h+='<div class="bigscore"><span>'+s.runs+"/"+s.wkts+'</span><span class="ovpill">('+s.overs+" / "+m.overs+" ov)</span></div>";
-  h+='<span class="crrpill">CRR <b>'+crr+"</b>";
+  h+='<div class="teamline">'+esc(teamName(S,inn.battingTeamId))+"</div>";
+  h+='<div class="bigscore">'+s.runs+"/"+s.wkts+' <small>('+s.overs+" / "+m.overs+" ov)</small></div>";
+  h+='<div class="meta">CRR <b>'+crr+"</b>";
   if(m.innings.length===2&&!m.abandoned){
     var target=targetOf(m),need=target-s.runs,ballsLeft=m.overs*6-s.legal;
     if(need>0&&ballsLeft>0)h+=" · Need <b>"+need+"</b> off <b>"+ballsLeft+"</b> balls · RRR <b>"+(need/(ballsLeft/6)).toFixed(2)+"</b>";
   }
-  h+="</span>";
-  if(inn.striker||inn.nonStriker){
-    h+='<div class="batline">';
-    if(inn.striker)h+="🏏 "+batterLine(m,inn,inn.striker)+" *";
-    if(inn.nonStriker)h+=(inn.striker?"<br>":"")+"&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"+batterLine(m,inn,inn.nonStriker);
-    h+="</div>";
-  }
-  if(inn.bowler)h+='<div class="bowlline">⚾ '+bowlerLine(inn,inn.bowler)+"</div>";
   h+="</div>";
+  if(inn.striker)h+='<div class="meta">🏏 '+batterLine(m,inn,inn.striker)+" *</div>";
+  if(inn.nonStriker)h+='<div class="meta">&nbsp;&nbsp;&nbsp;&nbsp;'+batterLine(m,inn,inn.nonStriker)+"</div>";
+  if(inn.bowler)h+='<div class="meta">⚾ '+bowlerLine(inn,inn.bowler)+"</div>";
   var co=currentOverBalls(inn);
-  if(co.length)h+='<div class="sect">This over</div><div class="chips">'+co.map(chipHtml).join("")+"</div>";
+  if(co.length)h+='<div class="meta" style="margin-top:8px">This over</div><div class="chips">'+co.map(chipHtml).join("")+"</div>";
   var last10=inn.balls.slice(-10);
-  if(last10.length>co.length)h+='<div class="sect">Last 10 balls</div><div class="chips">'+last10.map(chipHtml).join("")+"</div>";
+  if(last10.length>co.length)h+='<div class="meta" style="margin-top:8px">Last 10 balls</div><div class="chips">'+last10.map(chipHtml).join("")+"</div>";
   h+="</div>";
   return h;
 }
