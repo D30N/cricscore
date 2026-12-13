@@ -113,49 +113,29 @@ footer a{color:var(--blue);text-decoration:underline}
 .small{font-size:13px;color:var(--muted);line-height:1.55}
 .mt10{margin-top:10px}
 
-/* ===== glassmorphism + mobile-first (2026-12-13) ===== */
+/* ===== mobile sizing + icons (theme: original) ===== */
 html,body{overflow-x:hidden;max-width:100%}
-body{background:radial-gradient(720px 340px at 8% -80px,rgba(56,140,255,.34),transparent 62%),radial-gradient(720px 340px at 94% 6%,rgba(255,190,40,.14),transparent 60%),radial-gradient(900px 520px at 50% 115%,rgba(20,90,190,.28),transparent 65%),linear-gradient(180deg,#081c38,#030d1c 420px);background-attachment:fixed}
-body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(70px);z-index:0;pointer-events:none}
-body::before{width:420px;height:420px;left:-90px;top:90px;background:rgba(38,120,255,.48)}
-body::after{width:380px;height:380px;right:-80px;top:42%;background:rgba(255,170,30,.30)}
-.wrap{position:relative;z-index:1;width:100%}
-.card{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 45%),rgba(20,48,79,.38);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.16);border-radius:24px;box-shadow:0 8px 32px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.10)}
-nav.tabs button{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.03)),rgba(20,48,79,.36);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 6px 18px rgba(0,0,0,.22)}
-nav.tabs button.on{background:linear-gradient(180deg,rgba(255,225,77,.96),rgba(255,196,0,.94));border-color:rgba(255,225,120,.9);box-shadow:0 0 18px rgba(255,210,31,.38),inset 0 1px 0 rgba(255,255,255,.55)}
-nav.tabs button.scorerbtn{background:linear-gradient(145deg,rgba(255,210,31,.16),rgba(255,255,255,.02)),rgba(20,48,79,.5)}
-input,select,textarea{background:rgba(8,28,52,.52);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
-.modal{background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02)),rgba(16,42,72,.72);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 48px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}
-.chips{gap:7px}
-.chip{width:clamp(32px,9.5vw,40px);height:clamp(32px,9.5vw,40px);min-width:clamp(32px,9.5vw,40px);padding:0 4px;border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.03)),rgba(38,92,150,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 12px rgba(0,0,0,.25)}
-.chip.b4{background:linear-gradient(145deg,rgba(255,236,160,.75),rgba(255,196,0,.55));color:#3a2a00;border-color:rgba(255,225,120,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 12px rgba(255,210,31,.35)}
-.chip.b6{background:linear-gradient(180deg,#ffe14d,#ffc400);color:#06121f;border-color:rgba(255,240,170,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 0 16px rgba(255,210,31,.55)}
-.chip.w{background:linear-gradient(145deg,rgba(255,140,140,.55),rgba(200,30,30,.48));color:#fff;border-color:rgba(255,170,170,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 12px rgba(248,113,113,.35)}
-.chip.ex{background:rgba(255,255,255,.05);border-style:dashed;color:#b9cbe2}
-.pad button{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.02)),rgba(20,48,79,.52);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.22)}
-.pad button.four{background:linear-gradient(145deg,rgba(255,236,160,.8),rgba(255,196,0,.6));color:#3a2a00}
-.pad button.six{background:linear-gradient(180deg,#ffe14d,#ffc400);box-shadow:0 0 18px rgba(255,210,31,.45)}
-.pad button.out{background:linear-gradient(145deg,rgba(255,140,140,.6),rgba(200,30,30,.55));color:#fff}
-.extrarow,.nowline,.sharelink{background:rgba(8,28,52,.5);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.16)}
-.picklist button,.radio-row button,.recent button{background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),rgba(16,42,72,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16)}
-.radio-row button.on{background:linear-gradient(180deg,#ffe14d,#ffc400)}
-.btn.ghost{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22)}
-.copycode{background:rgba(255,210,31,.10);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.logo{font-size:clamp(28px,8.5vw,40px)}
-.tag{font-size:clamp(13px,3.8vw,15px)}
+.wrap{width:100%}
 h1.tname{font-size:clamp(20px,6vw,27px);overflow-wrap:break-word}
 .bigscore{font-size:clamp(38px,12vw,52px)}
 .bigscore small{font-size:clamp(15px,4.5vw,20px)}
 .teamline{font-size:clamp(16px,5vw,20px);overflow-wrap:break-word}
 .meta{overflow-wrap:break-word}
 .scrollx{max-width:100%}
+.chip{width:clamp(32px,9.5vw,40px);height:clamp(32px,9.5vw,40px);min-width:clamp(32px,9.5vw,40px);padding:0 4px;border-radius:50%}
+header.top{padding:6px 0 2px}
+.header-img{display:block;width:100%;max-width:860px;height:auto;border-radius:16px;margin:0 auto}
+.icn{width:22px;height:22px;object-fit:contain;vertical-align:-6px;margin-right:6px}
+.icn.sm{width:17px;height:17px;vertical-align:-4px;margin-right:4px}
+.icn.lg{width:54px;height:54px;object-fit:contain;display:block;margin:0 auto 4px}
+nav.tabs button{display:inline-flex;align-items:center;justify-content:center;gap:2px}
+nav.tabs .icn{width:20px;height:20px;margin-right:4px}
 @media(max-width:480px){
   .wrap{padding:10px 10px 34px}
-  header.top{padding:12px 0 4px}
-  .card{padding:14px 12px;border-radius:20px;margin:12px 0}
+  .card{padding:14px 12px;margin:12px 0}
   nav.tabs{gap:5px}
-  nav.tabs button{padding:10px 5px;font-size:13.5px;border-radius:11px}
-  nav.tabs button.scorerbtn{flex:1}
+  nav.tabs button{padding:10px 4px;font-size:13px}
+  nav.tabs .icn{width:18px;height:18px;margin-right:3px}
   table{font-size:13px}
   th,td{padding:7px 5px}
   th:first-child,td:first-child{min-width:96px}
@@ -165,7 +145,8 @@ h1.tname{font-size:clamp(20px,6vw,27px);overflow-wrap:break-word}
   .matchrow .mt{font-size:15px;overflow-wrap:break-word}
 }
 @media(max-width:360px){
-  nav.tabs button{font-size:12.5px;padding:9px 3px}
+  nav.tabs button{font-size:12px;padding:9px 2px}
+  nav.tabs .icn{width:16px;height:16px}
   .card{padding:12px 10px}
   table{font-size:12.5px}
   th:first-child,td:first-child{min-width:84px}
@@ -175,8 +156,7 @@ h1.tname{font-size:clamp(20px,6vw,27px);overflow-wrap:break-word}
 <body>
 <div class="wrap">
 <header class="top">
-<div class="logo">🏏 Cric<span>Score</span></div>
-<div class="tag">Live cricket scoring for local tournaments</div>
+<img class="header-img" src="header.jpg" alt="CricScore — Live cricket scoring for local tournaments">
 </header>
 <div id="app"><div class="empty">Loading…</div></div>
 <footer><a href="https://deepakdeon.in">This app was made by Deon</a></footer>
@@ -405,6 +385,7 @@ var SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIs
 var app=document.getElementById("app");
 var CODE=null,S=null,mode="viewer",tab="live",scorerTab="score",selMatchId=null;
 var pollTimer=null,saveTimer=null,saveState="idle",lastUpdated=null,pendingExtra=null;
+function icn(n,cls){return '<img class="icn'+(cls?" "+cls:"")+'" src="icons/'+n+'.png" alt="">'}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
 function api(path,opts){
@@ -515,15 +496,15 @@ function stopPolling(){if(pollTimer)clearInterval(pollTimer);pollTimer=null}
 function renderHome(){
   stopPolling();
   var recent=recentList();
-  var h='<div class="card"><h2>🏆 Create Tournament</h2>'+
+  var h='<div class="card"><h2>'+icn("trophy")+'Create Tournament</h2>'+
     '<p class="small">Create your tournament, score ball by ball from your phone, and share one link. Everyone can watch live — no app, no payment.</p>'+
     '<label>Tournament name</label><input id="ct-name" placeholder="e.g. EJ Super League 2027" maxlength="80">'+
-    '<div class="row"><div><label>Overs per match</label><input id="ct-overs" type="number" min="1" max="50" value="5"></div>'+
+    '<div class="row">'+
     '<div><label>Scorer PIN (4–8 digits)</label><input id="ct-pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>'+
     '<div><label>Confirm PIN</label><input id="ct-pin2" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div></div>'+
     '<p class="small">Share the PIN only with your scorers. Viewers need only the link.</p>'+
     '<div id="ct-err"></div><button class="btn block" id="ct-btn">Create Tournament</button></div>';
-  h+='<div class="card"><h2>🔗 Open Tournament</h2>'+
+  h+='<div class="card"><h2>'+icn("copy")+'Open Tournament</h2>'+
     '<label>Tournament code</label><input id="op-code" placeholder="e.g. ABC123" maxlength="12" style="text-transform:uppercase;letter-spacing:3px;font-weight:800">'+
     '<div id="op-err"></div><button class="btn block blue" id="op-btn">Open</button></div>';
   if(recent.length){
@@ -551,11 +532,10 @@ function renderHome(){
 }
 function createTournament(){
   var name=$("ct-name").value.trim();
-  var overs=parseInt($("ct-overs").value,10);
+  var overs=5;
   var pin=$("ct-pin").value.trim(),pin2=$("ct-pin2").value.trim();
   function err(m){$("ct-err").innerHTML='<div class="err">'+esc(m)+"</div>"}
   if(!name)return err("Enter a tournament name.");
-  if(!(overs>=1&&overs<=50))return err("Overs must be between 1 and 50.");
   if(!/^\d{4,8}$/.test(pin))return err("PIN must be 4 to 8 digits.");
   if(pin!==pin2)return err("PINs do not match.");
   var btn=$("ct-btn");btn.disabled=true;btn.textContent="Creating…";
@@ -578,15 +558,15 @@ function createTournament(){
 function liveMatch(){return S.matches.filter(function(m){return m.status==="live"})[0]||null}
 function render(){
   if(!S)return;
-  var h='<h1 class="tname">'+esc(S.tournament.name)+'</h1><div class="sub">Code: <b style="color:var(--gold);letter-spacing:1px">'+esc(CODE)+'</b><button class="copycode" id="code-copy">Copy</button> · '+S.tournament.defaultOvers+' overs</div>';
+  var h='<h1 class="tname">'+esc(S.tournament.name)+'</h1><div class="sub">Code: <b style="color:var(--gold);letter-spacing:1px">'+esc(CODE)+'</b><button class="copycode" id="code-copy">'+icn("copy","sm")+'Copy</button></div>';
   var showShare=false;
   try{showShare=sessionStorage.getItem("cric_share_"+CODE)==="1"}catch(e){}
   if(showShare)h+=sharePanelHtml();
   if(mode==="scorer"){
     h+='<nav class="tabs">'+
-      tabBtn("score","🏏 Score",scorerTab,true)+tabBtn("teams","Teams",scorerTab,true)+
-      tabBtn("matches","Matches",scorerTab,true)+
-      '<button class="scorerbtn" id="lock-btn">🔒 Lock</button></nav>';
+      tabBtn("score",icn("bat")+"Score",scorerTab,true)+tabBtn("teams",icn("teams")+"Teams",scorerTab,true)+
+      tabBtn("matches",icn("matches")+"Matches",scorerTab,true)+
+      '<button class="scorerbtn" id="lock-btn">'+icn("lock")+'Lock</button></nav>';
     h+='<div id="savebar" class="savebar"></div><div id="content"></div>';
     app.innerHTML=h;renderSaveBar();
     $("lock-btn").onclick=function(){setPin(null);mode="viewer";tab="live";render()};
@@ -596,9 +576,9 @@ function render(){
     else renderScorerMatches();
   }else{
     h+='<nav class="tabs">'+
-      tabBtn("live","Live",tab)+tabBtn("matches","Matches",tab)+
-      tabBtn("points","Points Table",tab)+tabBtn("stats","Stats",tab)+
-      '<button class="scorerbtn" id="unlock-btn">✏️ Scorer</button></nav>';
+      tabBtn("live",icn("live")+"Live",tab)+tabBtn("matches",icn("matches")+"Matches",tab)+
+      tabBtn("points",icn("points")+"Points Table",tab)+tabBtn("stats",icn("stats")+"Stats",tab)+
+      '<button class="scorerbtn" id="unlock-btn">'+icn("scorer")+'Scorer</button></nav>';
     h+='<div id="content"></div>';
     app.innerHTML=h;
     $("unlock-btn").onclick=function(){
@@ -630,15 +610,15 @@ function bindTabs(scorer){
 function sharePanelHtml(){
   var url=shareUrl();
   var wa="https://wa.me/?text="+encodeURIComponent("🏏 "+S.tournament.name+" — live scores: "+url);
-  return '<div class="card"><h2>🎉 Tournament created!</h2>'+
+  return '<div class="card"><h2>'+icn("trophy")+'Tournament created!</h2>'+
     '<p class="small" style="text-align:center">Share this link. Anyone can watch live scores — no app needed.</p>'+
-    '<div class="codebig">'+esc(CODE)+'<button class="copycode" id="share-code-copy">Copy code</button></div><div class="sharelink">'+esc(url)+'</div>'+
-    '<div class="row mt10"><button class="btn blue" id="share-copy">Copy link</button>'+
-    '<a class="btn green" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp share</a></div>'+
+    '<div class="codebig">'+esc(CODE)+'<button class="copycode" id="share-code-copy">'+icn("copy","sm")+'Copy code</button></div><div class="sharelink">'+esc(url)+'</div>'+
+    '<div class="row mt10"><button class="btn blue" id="share-copy">'+icn("copy")+'Copy link</button>'+
+    '<a class="btn green" target="_blank" rel="noopener" href="'+esc(wa)+'">'+icn("whatsapp")+'WhatsApp share</a></div>'+
     '<button class="btn ghost block" id="share-close">Done — set up teams & matches</button></div>';
 }
 function showPinModal(msg){
-  showModal("<h2>✏️ Scorer PIN</h2>"+
+  showModal("<h2>"+icn("lock")+"Scorer PIN</h2>"+
     (msg?'<div class="err">'+esc(msg)+"</div>":"")+
     '<p class="small">Enter the tournament PIN to score matches.</p>'+
     '<label>PIN</label><input id="pin-in" type="password" inputmode="numeric" maxlength="8" placeholder="••••">'+
@@ -708,9 +688,9 @@ function liveCardHtml(m){
     if(need>0&&ballsLeft>0)h+=" · Need <b>"+need+"</b> off <b>"+ballsLeft+"</b> balls · RRR <b>"+(need/(ballsLeft/6)).toFixed(2)+"</b>";
   }
   h+="</div>";
-  if(inn.striker)h+='<div class="meta">🏏 '+batterLine(m,inn,inn.striker)+" *</div>";
+  if(inn.striker)h+='<div class="meta">'+icn("bat","sm")+batterLine(m,inn,inn.striker)+" *</div>";
   if(inn.nonStriker)h+='<div class="meta">&nbsp;&nbsp;&nbsp;&nbsp;'+batterLine(m,inn,inn.nonStriker)+"</div>";
-  if(inn.bowler)h+='<div class="meta">⚾ '+bowlerLine(inn,inn.bowler)+"</div>";
+  if(inn.bowler)h+='<div class="meta">'+icn("ball","sm")+bowlerLine(inn,inn.bowler)+"</div>";
   var co=currentOverBalls(inn);
   if(co.length)h+='<div class="meta" style="margin-top:8px">This over</div><div class="chips">'+co.map(chipHtml).join("")+"</div>";
   var last10=inn.balls.slice(-10);
@@ -795,7 +775,7 @@ function renderMatches(){
     selMatchId=null;
   }
   if(!S.matches.length){c.innerHTML='<div class="card"><div class="empty">No matches yet.</div></div>';return}
-  var h='<div class="card"><h2>Matches</h2>';
+  var h='<div class="card"><h2>'+icn("matches")+'Matches</h2>';
   S.matches.forEach(function(m){
     var badge=m.status==="live"?'<span class="badge live">LIVE</span>':
       m.status==="completed"?'<span class="badge done">Result</span>':'<span class="badge up">Upcoming</span>';
@@ -812,7 +792,7 @@ function renderMatches(){
 }
 function renderPoints(){
   var rows=pointsTable(S);
-  var h='<div class="card"><h2>Points Table</h2>';
+  var h='<div class="card"><h2>'+icn("points")+'Points Table</h2>';
   if(!rows.length)h+='<div class="empty">No teams yet.</div>';
   else{
     h+='<div class="scrollx"><table><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>NR</th><th>Pts</th><th>NRR</th></tr>';
@@ -825,11 +805,11 @@ function renderPoints(){
 }
 function renderStats(){
   var st=playerStats(S),h="";
-  if(st.batting.length)h+='<div class="card" style="text-align:center"><div style="font-size:26px">🟠</div><b style="color:var(--gold);font-size:18px">Orange Cap — '+esc(st.batting[0].name)+"</b>"+
+  if(st.batting.length)h+='<div class="card" style="text-align:center"><img class="icn lg" src="icons/orange-cap.png" alt=""><b style="color:var(--gold);font-size:18px">Orange Cap — '+esc(st.batting[0].name)+"</b>"+
     '<div class="meta">'+esc(teamName(S,st.batting[0].teamId))+" · "+st.batting[0].runs+" runs</div></div>";
-  if(st.bowling.length&&st.bowling[0].wkts>0)h+='<div class="card" style="text-align:center"><div style="font-size:26px">🟣</div><b style="color:var(--gold);font-size:18px">Purple Cap — '+esc(st.bowling[0].name)+"</b>"+
+  if(st.bowling.length&&st.bowling[0].wkts>0)h+='<div class="card" style="text-align:center"><img class="icn lg" src="icons/purple-cap.png" alt=""><b style="color:var(--gold);font-size:18px">Purple Cap — '+esc(st.bowling[0].name)+"</b>"+
     '<div class="meta">'+esc(teamName(S,st.bowling[0].teamId))+" · "+st.bowling[0].wkts+" wickets</div></div>";
-  h+='<div class="card"><h2>Batting</h2>';
+  h+='<div class="card"><h2>'+icn("bat")+'Batting</h2>';
   if(!st.batting.length)h+='<div class="empty">No batting stats yet.</div>';
   else{
     h+='<div class="scrollx"><table><tr><th>Player</th><th>Mat</th><th>Runs</th><th>HS</th><th>Avg</th><th>SR</th><th>4s</th><th>6s</th></tr>';
@@ -838,7 +818,7 @@ function renderStats(){
     });
     h+="</table></div>";
   }
-  h+='</div><div class="card"><h2>Bowling</h2>';
+  h+='</div><div class="card"><h2>'+icn("ball")+'Bowling</h2>';
   if(!st.bowling.length)h+='<div class="empty">No bowling stats yet.</div>';
   else{
     h+='<div class="scrollx"><table><tr><th>Player</th><th>Mat</th><th>Overs</th><th>Wkts</th><th>Best</th><th>Econ</th><th>Avg</th></tr>';
@@ -852,7 +832,7 @@ function renderStats(){
 
 /* ================= SCORER: TEAMS ================= */
 function renderScorerTeams(){
-  var h='<div class="card"><h2>Add team</h2><div class="row"><input id="nt-name" placeholder="Team name" maxlength="60"><button class="btn narrow" id="nt-btn">Add</button></div></div>';
+  var h='<div class="card"><h2>'+icn("teams")+'Add team</h2><div class="row"><input id="nt-name" placeholder="Team name" maxlength="60"><button class="btn narrow" id="nt-btn">Add</button></div></div>';
   if(!S.teams.length)h+='<div class="card"><div class="empty">No teams yet. Add your first team above.</div></div>';
   S.teams.forEach(function(t){
     h+='<div class="card"><div class="row"><input id="tn-'+t.id+'" value="'+esc(t.name)+'" maxlength="60">'+
@@ -918,14 +898,14 @@ function renderScorerMatches(){
   if(S.teams.length<2){
     h+='<div class="card"><div class="empty">Add at least 2 teams first (Teams tab).</div></div>';
   }else{
-    h+='<div class="card"><h2>Create match</h2>'+
+    h+='<div class="card"><h2>'+icn("matches")+'Create match</h2>'+
       '<label>Label (optional)</label><input id="cm-label" placeholder="e.g. Semi Final, Match 3" maxlength="50">'+
       '<div class="row"><div><label>Team A</label><select id="cm-a">'+teamOptions(S.teams[0].id)+'</select></div>'+
       '<div><label>Team B</label><select id="cm-b">'+teamOptions(S.teams[1].id)+'</select></div>'+
       '<div><label>Overs</label><input id="cm-overs" type="number" min="1" max="50" value="'+S.tournament.defaultOvers+'"></div></div>'+
       '<div id="cm-err"></div><button class="btn block" id="cm-btn">Create match</button></div>';
   }
-  h+='<div class="card"><h2>Matches</h2>';
+  h+='<div class="card"><h2>'+icn("matches")+'Matches</h2>';
   if(!S.matches.length)h+='<div class="empty">No matches yet.</div>';
   S.matches.forEach(function(m){
     var badge=m.status==="live"?'<span class="badge live">LIVE</span>':
@@ -936,7 +916,7 @@ function renderScorerMatches(){
       (m.result?'<br><b style="color:var(--gold)">'+esc(m.result)+"</b>":"")+"</div>"+
       '<div class="row mt10">'+
       (m.status==="upcoming"?'<button class="btn green" data-start="'+m.id+'">▶ Start match</button>':"")+
-      (m.status==="live"?'<button class="btn green" data-goscore="'+m.id+'">🏏 Score now</button>':"")+
+      (m.status==="live"?'<button class="btn green" data-goscore="'+m.id+'">'+icn("bat")+'Score now</button>':"")+
       '<button class="btn ghost narrow" data-delmatch="'+m.id+'">Delete</button></div></div>';
   });
   h+="</div>";
@@ -983,10 +963,10 @@ function startMatchFlow(matchId){
   showModal("<h2>Start match</h2>"+
     (otherLive?'<div class="err">Another match is already LIVE. Viewers will see the first live match.</div>':"")+
     '<p style="font-weight:800">'+esc(tA.name)+" vs "+esc(tB.name)+" · "+m.overs+" overs</p>"+
-    '<label>Toss won by</label><div class="radio-row" id="toss-w">'+
+    '<label>'+icn("toss","sm")+'Toss won by</label><div class="radio-row" id="toss-w">'+
     '<button data-v="'+m.teamAId+'" class="on">'+esc(tA.name)+'</button><button data-v="'+m.teamBId+'">'+esc(tB.name)+"</button></div>"+
     '<label>Chose to</label><div class="radio-row" id="toss-d">'+
-    '<button data-v="bat" class="on">🏏 Bat first</button><button data-v="bowl">⚾ Bowl first</button></div>'+
+    '<button data-v="bat" class="on">'+icn("bat","sm")+'Bat first</button><button data-v="bowl">'+icn("ball","sm")+'Bowl first</button></div>'+
     checks(tA)+checks(tB)+
     '<div id="sm-err"></div><div class="row mt10"><button class="btn ghost" onclick="closeModal()">Cancel</button>'+
     '<button class="btn green" id="sm-next">Next: openers →</button></div>');
@@ -1186,8 +1166,8 @@ function wicketFlow(m,inn){
   var sel={type:"Bowled",out:inn.striker,fielder:"",runs:0,ballType:"none"};
   function draw(){
     var needFielder=["Caught","Stumped","Run Out"].indexOf(sel.type)>=0;
-    var h="<h2>OUT — how?</h2><div class=\"radio-row\" id=\"wk-type\">"+
-      types.map(function(t){return '<button data-v="'+t+'" class="'+(sel.type===t?"on":"")+'">'+t+"</button>"}).join("")+"</div>";
+    var h="<h2>"+icn("stumps")+"OUT — how?</h2><div class=\"radio-row\" id=\"wk-type\">"+
+      types.map(function(t){var ic={"Bowled":"bowled","Caught":"caught","LBW":"lbw","Run Out":"run-out","Stumped":"stumped","Hit Wicket":"hit-wicket","Retired":"retired"}[t];return '<button data-v="'+t+'" class="'+(sel.type===t?"on":"")+'">'+icn(ic,"sm")+t+"</button>"}).join("")+"</div>";
     if(sel.type==="Run Out"){
       h+='<label>Who is out?</label><div class="radio-row" id="wk-out">'+
         '<button data-v="'+esc(inn.striker)+'" class="'+(sel.out===inn.striker?"on":"")+'">'+esc(inn.striker)+" *</button>"+
@@ -1246,7 +1226,7 @@ function finishMatch(m){
   computeResult(S,m);
   m.status="completed";
   scheduleSave();render();
-  showModal("<h2>🏁 Match finished</h2><p style=\"font-size:18px\"><b>"+esc(m.result)+"</b></p>"+
+  showModal("<h2>"+icn("trophy")+"Match finished</h2><p style=\"font-size:18px\"><b>"+esc(m.result)+"</b></p>"+
     '<p class="small">'+matchSummaryLine(m)+"</p>"+
     '<button class="btn block" onclick="closeModal()">OK</button>');
 }
