@@ -469,7 +469,7 @@ function renderHome(){
     '<label>Tournament code</label><input id="op-code" placeholder="e.g. ABC123" maxlength="12" style="text-transform:uppercase;letter-spacing:3px;font-weight:800">'+
     '<div id="op-err"></div><button class="btn block blue" id="op-btn">Open</button></div>';
   if(recent.length){
-    h+='<div class="card"><h2>Recent tournaments</h2><div class="recent">';
+    h+='<div class="card"><h2>Recent tournaments <button class="copycode" id="recent-clear">Clear</button></h2><div class="recent">';
     recent.forEach(function(r){h+='<button data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'</span><span class="cd">'+esc(r.code)+"</span></button>"});
     h+="</div></div>";
   }
@@ -480,9 +480,16 @@ function renderHome(){
     if(!c){$("op-err").innerHTML='<div class="err">Enter the tournament code.</div>';return}
     location.search="?t="+encodeURIComponent(c);
   };
-  Array.prototype.forEach.call(document.querySelectorAll(".recent button"),function(b){
+  Array.prototype.forEach.call(document.querySelectorAll(".recent button[data-code]"),function(b){
     b.onclick=function(){location.search="?t="+encodeURIComponent(b.dataset.code)};
   });
+  var rc=$("recent-clear");
+  if(rc)rc.onclick=function(){
+    confirmBox("Clear recent tournaments from this device?",function(){
+      try{localStorage.removeItem("cric_recent")}catch(e){}
+      renderHome();
+    });
+  };
 }
 function createTournament(){
   var name=$("ct-name").value.trim();
