@@ -648,7 +648,7 @@ function render(){
       tabBtn("matches","Matches",scorerTab,true)+
       '<button class="scorerbtn" id="lock-btn">Lock</button></nav>';
     h+='<div id="savebar" class="savebar"></div><div id="content"></div>';
-    h+='<details class="card" style="border:1px solid rgba(248,113,113,.5)"><summary style="cursor:pointer;color:#f87171;font-weight:700;font-size:17px">Delete tournament</summary><p class="small">This permanently deletes this tournament and all its matches from the server. This cannot be undone.</p><button class="btn red" id="del-tourn">Delete this tournament</button></details>';
+    h+='<details style="margin:4px 2px 14px"><summary style="cursor:pointer;color:#f87171;font-weight:700;font-size:15px;list-style:none">▸ Delete tournament</summary><div class="card" style="border:1px solid rgba(248,113,113,.5);margin-top:8px"><p class="small">This permanently deletes this tournament and all its matches from the server. This cannot be undone.</p><button class="btn red" id="del-tourn">Delete this tournament</button></div></details>';
     app.innerHTML=h;renderSaveBar();
     $("lock-btn").onclick=function(){setPin(null);mode="viewer";tab="live";render()};
     $("del-tourn").onclick=function(){
