@@ -158,6 +158,23 @@ nav.tabs .icn{width:20px;height:20px;margin-right:4px}
 .row a.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center}
 #share-copy,.sharelink+.row a.btn{white-space:nowrap;font-size:clamp(14px,4.2vw,17px);padding-left:8px;padding-right:8px}
 nav.tabs button,nav.tabs button.scorerbtn{flex:1 1 0;min-width:0;padding:11px 2px;font-size:clamp(11.5px,3.6vw,15px);white-space:nowrap;overflow:hidden}
+
+.sc-card{padding:0;overflow:hidden}
+.sc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0b3b3f;padding:14px 16px}
+.sc-head .t{font-size:19px;font-weight:700;color:#fff;overflow-wrap:break-word}
+.sc-head .sc{font-size:26px;font-weight:900;color:#fff;white-space:nowrap}
+.sc-head .sc small{font-size:15px;font-weight:600;color:#cfe8ea}
+.sc-body{padding:6px 16px 14px}
+.sc-body table{width:100%}
+.sc-body th{color:var(--muted);font-size:14px;text-align:right;padding:10px 4px}
+.sc-body th:first-child{text-align:left}
+.sc-body td{text-align:right;padding:10px 4px;font-size:16px;vertical-align:top}
+.sc-body td:first-child{text-align:left}
+.sc-name{color:#4fd1c5;font-weight:600;font-size:17px}
+.sc-dis{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.sc-foot{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-top:1px solid var(--line);font-size:16px}
+.sc-foot .r{text-align:right;white-space:nowrap}
+.sc-foot .mut{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -709,16 +726,18 @@ function scorecardHtml(m){
   var h="";
   m.innings.forEach(function(inn,idx){
     var s=inningsSummary(inn),ex=extrasOf(inn);
-    h+='<div class="card"><h2>'+esc(teamName(S,inn.battingTeamId))+" — "+s.runs+"/"+s.wkts+" ("+s.overs+" ov)</h2>";
-    h+='<div class="scrollx"><table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>';
+    var crr=s.legal?(s.runs/(s.legal/6)).toFixed(2):"0.00";
+    h+='<div class="card sc-card"><div class="sc-head"><span class="t">'+esc(teamName(S,inn.battingTeamId))+'</span><span class="sc">'+s.runs+"/"+s.wkts+' <small>('+s.overs+' Ov)</small></span></div><div class="sc-body">';
+    h+='<div class="scrollx"><table><tr><th>Batters</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>';
     var cardRows=battingCard(m,inn),yetToBat=cardRows.filter(function(r){return r.dnb});
     cardRows.filter(function(r){return !r.dnb}).forEach(function(r){
       var star=(!r.out&&m.status==="live"&&(inn.striker===r.name||inn.nonStriker===r.name))?" *":"";
-      h+="<tr><td><b>"+esc(r.name)+star+'</b><span class="dis">'+esc(r.dismissal)+"</span></td>"+
-        "<td><b>"+r.runs+"</b></td><td>"+r.balls+"</td><td>"+r.fours+"</td><td>"+r.sixes+"</td><td>"+(r.balls?(r.runs/r.balls*100).toFixed(1):"0.0")+"</td></tr>";
+      h+='<tr><td><span class="sc-name">'+esc(r.name)+star+'</span><span class="sc-dis">'+esc(r.dismissal)+"</span></td>"+
+        "<td><b>"+r.runs+"</b></td><td>"+r.balls+"</td><td>"+r.fours+"</td><td>"+r.sixes+"</td><td>"+(r.balls?Math.round(r.runs/r.balls*100):0)+"</td></tr>";
     });
-    h+='<tr><td>Extras<span class="dis">wd '+ex.wd+" · nb "+ex.nb+" · lb "+ex.lb+" · b "+ex.b+'</span></td><td colspan="5"><b>'+ex.total+"</b></td></tr>";
-    h+='<tr><td><b>Total</b></td><td colspan="5"><b>'+s.runs+"/"+s.wkts+" ("+s.overs+" ov)</b></td></tr></table></div>";
+    h+="</table></div>";
+    h+='<div class="sc-foot"><span>Extras</span><span class="r"><b>'+ex.total+'</b> <span class="mut">(wd '+ex.wd+", nb "+ex.nb+", lb "+ex.lb+", b "+ex.b+")</span></span></div>";
+    h+='<div class="sc-foot"><span>Total</span><span class="r"><b>'+s.runs+"/"+s.wkts+'</b> <span class="mut">('+s.overs+' Ov)</span> <b>CRR '+crr+"</b></span></div>";
     if(yetToBat.length)h+='<p class="small" style="margin-top:10px"><b style="color:var(--ink)">Yet to bat:</b> <span style="color:var(--muted)">'+yetToBat.map(function(r){return esc(r.name)}).join(", ")+"</span></p>";
     var bowl=bowlingCard(inn);
     if(bowl.length){
@@ -728,7 +747,7 @@ function scorecardHtml(m){
     }
     var fow=fallOfWickets(inn);
     if(fow.length)h+='<p class="small">Fall of wickets: '+fow.map(function(f){return f.wkt+"-"+f.runs+" ("+esc(f.player)+", "+f.over+" ov)"}).join(" · ")+"</p>";
-    h+="</div>";
+    h+="</div></div>";
   });
   return h;
 }
