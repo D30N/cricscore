@@ -157,6 +157,7 @@ nav.tabs .icn{width:20px;height:20px;margin-right:4px}
 #share-copy,.sharelink+.row a.btn{flex:1 1 0}
 .row a.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center}
 #share-copy,.sharelink+.row a.btn{white-space:nowrap;font-size:clamp(14px,4.2vw,17px);padding-left:8px;padding-right:8px}
+nav.tabs button,nav.tabs button.scorerbtn{flex:1 1 0;min-width:0;padding:11px 2px;font-size:clamp(11.5px,3.6vw,15px);white-space:nowrap;overflow:hidden}
 </style>
 </head>
 <body>
@@ -570,9 +571,9 @@ function render(){
   if(showShare)h+=sharePanelHtml();
   if(mode==="scorer"){
     h+='<nav class="tabs">'+
-      tabBtn("score",icn("bat")+"Score",scorerTab,true)+tabBtn("teams",icn("teams")+"Teams",scorerTab,true)+
-      tabBtn("matches",icn("matches")+"Matches",scorerTab,true)+
-      '<button class="scorerbtn" id="lock-btn">'+icn("lock")+'Lock</button></nav>';
+      tabBtn("score","Score",scorerTab,true)+tabBtn("teams","Teams",scorerTab,true)+
+      tabBtn("matches","Matches",scorerTab,true)+
+      '<button class="scorerbtn" id="lock-btn">Lock</button></nav>';
     h+='<div id="savebar" class="savebar"></div><div id="content"></div>';
     app.innerHTML=h;renderSaveBar();
     $("lock-btn").onclick=function(){setPin(null);mode="viewer";tab="live";render()};
@@ -582,9 +583,9 @@ function render(){
     else renderScorerMatches();
   }else{
     h+='<nav class="tabs">'+
-      tabBtn("live",icn("live")+"Live",tab)+tabBtn("matches",icn("matches")+"Matches",tab)+
-      tabBtn("points",icn("points")+"Points Table",tab)+tabBtn("stats",icn("stats")+"Stats",tab)+
-      '<button class="scorerbtn" id="unlock-btn">'+icn("scorer")+'Scorer</button></nav>';
+      tabBtn("live","Live",tab)+tabBtn("matches","Matches",tab)+
+      tabBtn("points","Points Table",tab)+tabBtn("stats","Stats",tab)+
+      '<button class="scorerbtn" id="unlock-btn">Scorer</button></nav>';
     h+='<div id="content"></div>';
     app.innerHTML=h;
     $("unlock-btn").onclick=function(){
