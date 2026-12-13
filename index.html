@@ -402,7 +402,7 @@ function pickPlayer(title,names,cb,note){
   var h="<h2>"+esc(title)+"</h2>"+(note?'<p class="small">'+esc(note)+"</p>":"")+'<div class="picklist">';
   names.forEach(function(n,i){h+='<button data-i="'+i+'">'+esc(n)+"</button>"});
   h+="</div>";
-  if(!names.length)h+='<div class="empty">No players available.<br>കളിക്കാരെ ആദ്യം ടീമിൽ ചേർക്കുക.</div>';
+  if(!names.length)h+='<div class="empty">No players available.</div>';
   showModal(h);
   Array.prototype.forEach.call(document.querySelectorAll(".picklist button"),function(b){
     b.onclick=function(){var n=names[+b.dataset.i];closeModal();cb(n)};
@@ -458,12 +458,12 @@ function renderHome(){
   stopPolling();
   var recent=recentList();
   var h='<div class="card"><h2>🏆 Create Tournament</h2>'+
-    '<p class="small">Create your tournament, score ball by ball from your phone, and share one link. Everyone can watch live — no app, no payment.<br>ടൂർണമെന്റ് ഉണ്ടാക്കി ലിങ്ക് പങ്കുവെക്കൂ. എല്ലാവർക്കും ലൈവ് സ്കോർ കാണാം.</p>'+
+    '<p class="small">Create your tournament, score ball by ball from your phone, and share one link. Everyone can watch live — no app, no payment.</p>'+
     '<label>Tournament name</label><input id="ct-name" placeholder="e.g. EJ Super League 2027" maxlength="80">'+
     '<div class="row"><div><label>Overs per match</label><input id="ct-overs" type="number" min="1" max="50" value="5"></div>'+
     '<div><label>Scorer PIN (4–8 digits)</label><input id="ct-pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>'+
     '<div><label>Confirm PIN</label><input id="ct-pin2" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div></div>'+
-    '<p class="small">Share the PIN only with your scorers. Viewers need only the link.<br>PIN സ്കോർ ചെയ്യുന്നവർക്ക് മാത്രം കൊടുക്കുക.</p>'+
+    '<p class="small">Share the PIN only with your scorers. Viewers need only the link.</p>'+
     '<div id="ct-err"></div><button class="btn block" id="ct-btn">Create Tournament</button></div>';
   h+='<div class="card"><h2>🔗 Open Tournament</h2>'+
     '<label>Tournament code</label><input id="op-code" placeholder="e.g. ABC123" maxlength="12" style="text-transform:uppercase;letter-spacing:3px;font-weight:800">'+
@@ -566,7 +566,7 @@ function sharePanelHtml(){
   var url=shareUrl();
   var wa="https://wa.me/?text="+encodeURIComponent("🏏 "+S.tournament.name+" — live scores: "+url);
   return '<div class="card"><h2>🎉 Tournament created!</h2>'+
-    '<p class="small" style="text-align:center">Share this link. Anyone can watch live scores — no app needed.<br>ഈ ലിങ്ക് പങ്കുവെക്കൂ.</p>'+
+    '<p class="small" style="text-align:center">Share this link. Anyone can watch live scores — no app needed.</p>'+
     '<div class="codebig">'+esc(CODE)+'<button class="copycode" id="share-code-copy">Copy code</button></div><div class="sharelink">'+esc(url)+'</div>'+
     '<div class="row mt10"><button class="btn blue" id="share-copy">Copy link</button>'+
     '<a class="btn green" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp share</a></div>'+
@@ -575,7 +575,7 @@ function sharePanelHtml(){
 function showPinModal(msg){
   showModal("<h2>✏️ Scorer PIN</h2>"+
     (msg?'<div class="err">'+esc(msg)+"</div>":"")+
-    '<p class="small">Enter the tournament PIN to score matches.<br>സ്കോർ ചെയ്യാൻ PIN നൽകുക.</p>'+
+    '<p class="small">Enter the tournament PIN to score matches.</p>'+
     '<label>PIN</label><input id="pin-in" type="password" inputmode="numeric" maxlength="8" placeholder="••••">'+
     '<div id="pin-err"></div><div class="row mt10"><button class="btn ghost" id="pin-cancel">Cancel</button><button class="btn" id="pin-ok">Unlock</button></div>');
   setTimeout(function(){var i=$("pin-in");if(i)i.focus()},60);
@@ -696,7 +696,7 @@ function renderLive(){
   }
   var upcoming=S.matches.filter(function(x){return x.status==="upcoming"});
   var done=S.matches.filter(function(x){return x.status==="completed"});
-  var h='<div class="card"><div class="empty">No live match right now.<br>ഇപ്പോൾ ലൈവ് മത്സരമില്ല.</div></div>';
+  var h='<div class="card"><div class="empty">No live match right now.</div></div>';
   if(upcoming.length){
     var n=upcoming[0];
     h+='<div class="card"><h2>Next match</h2><div class="mt" style="font-weight:800;font-size:17px">'+
@@ -788,7 +788,7 @@ function renderStats(){
 /* ================= SCORER: TEAMS ================= */
 function renderScorerTeams(){
   var h='<div class="card"><h2>Add team</h2><div class="row"><input id="nt-name" placeholder="Team name" maxlength="60"><button class="btn narrow" id="nt-btn">Add</button></div></div>';
-  if(!S.teams.length)h+='<div class="card"><div class="empty">No teams yet. Add your first team above.<br>ആദ്യം ടീമുകളും കളിക്കാരെയും ചേർക്കുക.</div></div>';
+  if(!S.teams.length)h+='<div class="card"><div class="empty">No teams yet. Add your first team above.</div></div>';
   S.teams.forEach(function(t){
     h+='<div class="card"><div class="row"><input id="tn-'+t.id+'" value="'+esc(t.name)+'" maxlength="60">'+
       '<button class="btn sm blue narrow" data-rename="'+t.id+'">Rename</button>'+
@@ -851,7 +851,7 @@ function teamOptions(sel){
 function renderScorerMatches(){
   var h="";
   if(S.teams.length<2){
-    h+='<div class="card"><div class="empty">Add at least 2 teams first (Teams tab).<br>ആദ്യം രണ്ട് ടീമെങ്കിലും ചേർക്കുക.</div></div>';
+    h+='<div class="card"><div class="empty">Add at least 2 teams first (Teams tab).</div></div>';
   }else{
     h+='<div class="card"><h2>Create match</h2>'+
       '<label>Label (optional)</label><input id="cm-label" placeholder="e.g. Semi Final, Match 3" maxlength="50">'+
