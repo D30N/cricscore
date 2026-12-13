@@ -186,6 +186,25 @@ details.sc-card[open]>summary .sc-head::after{content:"▴"}
 .inn-pill{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600;cursor:pointer}
 .inn-pill.on{background:#0e9f6e;border-color:#0e9f6e;color:#fff}
 .sc-sum{padding:14px 16px;font-weight:700;font-size:17px}
+
+.sc-body{padding:10px 14px 16px}
+.sc-body table{width:100%;table-layout:fixed;border-collapse:collapse}
+.sc-body th{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;text-align:right;padding:10px 6px;background:rgba(255,255,255,.05)}
+.sc-body th:first-child{text-align:left;width:42%;border-radius:8px 0 0 8px}
+.sc-body th:last-child{border-radius:0 8px 8px 0}
+.sc-body td{text-align:right;padding:11px 6px;font-size:15.5px;vertical-align:middle;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc-body td:first-child{text-align:left;white-space:normal;overflow-wrap:break-word;padding-left:2px}
+.sc-body td:last-child{padding-right:2px}
+.sc-name{color:#4fd1c5;font-weight:600;font-size:16.5px;line-height:1.25}
+.sc-dis{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.35}
+.sc-box{margin-top:12px;background:#0b3b3f;border:1px solid rgba(79,209,197,.35);border-radius:12px;padding:4px 14px}
+.sc-box .sc-foot{border-top:none;padding:11px 0}
+.sc-box .sc-foot+.sc-foot{border-top:1px solid rgba(255,255,255,.14)}
+.sc-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px}
+.sc-foot .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sc-foot .mut{color:#b9d6d8}
+.sc-ytb{margin-top:12px;background:rgba(255,210,31,.08);border:1px solid rgba(255,210,31,.25);border-radius:12px;padding:11px 14px;font-size:14.5px;line-height:1.5}
+.sc-body h3{margin:18px 0 8px;font-size:17px}
 </style>
 </head>
 <body>
@@ -780,9 +799,9 @@ function scorecardHtml(m,collapsed){
       "<td><b>"+r.runs+"</b></td><td>"+r.balls+"</td><td>"+r.fours+"</td><td>"+r.sixes+"</td><td>"+(r.balls?(r.runs/r.balls*100).toFixed(2):"0.00")+"</td></tr>";
   });
   h+="</table></div>";
-  h+='<div class="sc-foot"><span>Extras</span><span class="r"><b>'+ex.total+'</b> <span class="mut">(wd '+ex.wd+", nb "+ex.nb+", lb "+ex.lb+", b "+ex.b+")</span></span></div>";
-  h+='<div class="sc-foot"><span>Total</span><span class="r"><b>'+s.runs+"/"+s.wkts+'</b> <span class="mut">('+s.overs+' Ov)</span> <b>CRR '+crr+"</b></span></div>";
-  if(yetToBat.length)h+='<p class="small" style="margin-top:10px"><b style="color:var(--ink)">Yet to bat:</b> <span style="color:var(--muted)">'+yetToBat.map(function(r){return esc(r.name)}).join(", ")+"</span></p>";
+  h+='<div class="sc-box"><div class="sc-foot"><span>Extras</span><span class="r"><b>'+ex.total+'</b> <span class="mut">(wd '+ex.wd+", nb "+ex.nb+", lb "+ex.lb+", b "+ex.b+")</span></span></div>";
+  h+='<div class="sc-foot"><span>Total</span><span class="r"><b>'+s.runs+"/"+s.wkts+'</b> <span class="mut">('+s.overs+' Ov)</span> <b>CRR '+crr+"</b></span></div></div>";
+  if(yetToBat.length)h+='<p class="sc-ytb"><b style="color:var(--ink)">Yet to bat:</b> <span style="color:var(--muted)">'+yetToBat.map(function(r){return esc(r.name)}).join(", ")+"</span></p>";
   var bowl=bowlingCard(inn);
   if(bowl.length){
     h+='<h3>Bowling</h3><div class="scrollx"><table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr>';
