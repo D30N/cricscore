@@ -602,8 +602,17 @@ function render(){
       tabBtn("matches","Matches",scorerTab,true)+
       '<button class="scorerbtn" id="lock-btn">Lock</button></nav>';
     h+='<div id="savebar" class="savebar"></div><div id="content"></div>';
+    h+='<div class="card"><h2>Delete tournament</h2><p class="small">This permanently deletes this tournament and all its matches from the server. This cannot be undone.</p><button class="btn red" id="del-tourn">Delete this tournament</button></div>';
     app.innerHTML=h;renderSaveBar();
     $("lock-btn").onclick=function(){setPin(null);mode="viewer";tab="live";render()};
+    $("del-tourn").onclick=function(){
+      confirmBox("Delete tournament \""+S.tournament.name+"\" ("+CODE+") permanently? All matches and stats will be lost.",function(){
+        api("/rest/v1/rpc/cric_delete_tournament",{method:"POST",body:{p_code:CODE,p_pin:getPin()}}).then(function(ok){
+          if(ok){setPin(null);try{var l=recentList().filter(function(x){return x.code!==CODE});localStorage.setItem("cric_recent",JSON.stringify(l))}catch(e){}location.href=location.pathname}
+          else alert("Could not delete. PIN may be wrong.");
+        }).catch(function(e){alert("Could not delete. "+e.message)});
+      });
+    };
     bindTabs(true);
     if(scorerTab==="score")renderScorerScore();
     else if(scorerTab==="teams")renderScorerTeams();
