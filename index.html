@@ -213,6 +213,7 @@ function ballLabel(b){
   return String(b.batRuns||0);
 }
 function inningsSummary(inn){
+  if(inn.imported)return {runs:inn.imported.total,wkts:inn.imported.wickets,legal:inn.imported.legal,overs:oversText(inn.imported.legal)};
   var runs=0,wkts=0,legal=0;
   inn.balls.forEach(function(b){runs+=ballRuns(b);if(b.wicket)wkts++;if(isLegal(b))legal++});
   return {runs:runs,wkts:wkts,legal:legal,overs:oversText(legal)};
@@ -275,6 +276,11 @@ function dismissalText(w,bowler){
   }
 }
 function battingCard(match,inn){
+  if(inn.imported){
+    var rows=inn.imported.batting.map(function(r){return {name:r.name,runs:r.runs,balls:r.balls,fours:r.fours,sixes:r.sixes,out:!r.notOut,dismissal:r.dismissal,batted:true}});
+    (inn.imported.yetToBat||[]).forEach(function(n){rows.push({name:n,runs:0,balls:0,fours:0,sixes:0,out:false,dismissal:"did not bat",batted:false,dnb:true})});
+    return rows;
+  }
   var order=[],map={};
   function ensure(n){if(!map[n]){map[n]={name:n,runs:0,balls:0,fours:0,sixes:0,out:false,dismissal:"not out",batted:false};order.push(n)}return map[n]}
   inn.balls.forEach(function(b){
@@ -293,6 +299,7 @@ function battingCard(match,inn){
   return rows;
 }
 function bowlingCard(inn){
+  if(inn.imported)return inn.imported.bowling.map(function(r){return {name:r.name,legal:r.legal,runs:r.runs,wkts:r.wickets,overs:oversText(r.legal),econ:r.legal?(r.runs/(r.legal/6)):0}});
   var order=[],map={};
   inn.balls.forEach(function(b){
     if(!map[b.bowler]){map[b.bowler]={name:b.bowler,legal:0,runs:0,wkts:0};order.push(b.bowler)}
@@ -304,6 +311,7 @@ function bowlingCard(inn){
   return order.map(function(n){var r=map[n];r.overs=oversText(r.legal);r.econ=r.legal?(r.runs/(r.legal/6)):0;return r});
 }
 function extrasOf(inn){
+  if(inn.imported){var x=inn.imported.extras;return {wd:x.wd||0,nb:x.nb||0,lb:x.lb||0,b:x.b||0,total:x.total||0}}
   var e={wd:0,nb:0,lb:0,b:0,total:0};
   inn.balls.forEach(function(b){
     if(b.extra==="wd")e.wd+=b.extraRuns||0;
@@ -314,6 +322,7 @@ function extrasOf(inn){
   e.total=e.wd+e.nb+e.lb+e.b;return e;
 }
 function fallOfWickets(inn){
+  if(inn.imported)return (inn.imported.fow||[]).map(function(f){return {wkt:f.wicket,runs:f.score,player:f.player,over:f.over}});
   var runs=0,w=0,out=[];
   inn.balls.forEach(function(b){
     runs+=ballRuns(b);
