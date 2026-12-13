@@ -205,6 +205,15 @@ details.sc-card[open]>summary .sc-head::after{content:"▴"}
 .sc-foot .mut{color:#b9d6d8}
 .sc-ytb{margin-top:12px;background:rgba(255,210,31,.08);border:1px solid rgba(255,210,31,.25);border-radius:12px;padding:11px 14px;font-size:14.5px;line-height:1.5}
 .sc-body h3{margin:18px 0 8px;font-size:17px}
+
+.team-sum{cursor:pointer;font-weight:800;font-size:18px;list-style:none}
+.team-sum::-webkit-details-marker{display:none}
+.team-sum .cnt{color:var(--muted);font-weight:600;font-size:14px}
+.plist{margin:10px 0 0;padding:0;list-style:none}
+.plist li{padding:8px 2px;border-bottom:1px solid var(--line);font-size:16px}
+.newpl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.newpl span{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px}
+.newpl button{background:none;border:none;color:#f87171;font-size:15px;cursor:pointer;padding:0 0 0 6px}
 </style>
 </head>
 <body>
@@ -639,7 +648,7 @@ function render(){
       tabBtn("matches","Matches",scorerTab,true)+
       '<button class="scorerbtn" id="lock-btn">Lock</button></nav>';
     h+='<div id="savebar" class="savebar"></div><div id="content"></div>';
-    h+='<div class="card"><h2>Delete tournament</h2><p class="small">This permanently deletes this tournament and all its matches from the server. This cannot be undone.</p><button class="btn red" id="del-tourn">Delete this tournament</button></div>';
+    h+='<details class="card" style="border:1px solid rgba(248,113,113,.5)"><summary style="cursor:pointer;color:#f87171;font-weight:700;font-size:17px">Delete tournament</summary><p class="small">This permanently deletes this tournament and all its matches from the server. This cannot be undone.</p><button class="btn red" id="del-tourn">Delete this tournament</button></details>';
     app.innerHTML=h;renderSaveBar();
     $("lock-btn").onclick=function(){setPin(null);mode="viewer";tab="live";render()};
     $("del-tourn").onclick=function(){
@@ -925,26 +934,38 @@ function renderStats(){
 
 /* ================= SCORER: TEAMS ================= */
 function renderScorerTeams(){
-  var h='<div class="card"><h2>'+icn("teams")+'Add team</h2><div class="row"><input id="nt-name" placeholder="Team name" maxlength="60"><button class="btn narrow" id="nt-btn">Add</button></div></div>';
+  if(!window.__newPlayers)window.__newPlayers=[];
+  if(!window.__openTeam)window.__openTeam={};
+  var h='<div class="card"><h2>'+icn("teams")+'Add team</h2>'+
+    '<label>Team name</label><input id="nt-name" placeholder="Team name" maxlength="60" value="'+esc(window.__newTeamName||"")+'">'+
+    '<label>Players (one at a time)</label><div class="row"><input id="nt-player" placeholder="Player name" maxlength="50"><button class="btn sm narrow" id="nt-addpl">Add</button></div>';
+  if(window.__newPlayers.length){
+    h+='<div class="newpl">'+window.__newPlayers.map(function(p,i){return "<span>"+esc(p)+'<button data-newdel="'+i+'" title="Remove">✕</button></span>'}).join("")+"</div>";
+  }
+  h+='<button class="btn block mt10" id="nt-btn">Create team</button></div>';
   if(!S.teams.length)h+='<div class="card"><div class="empty">No teams yet. Add your first team above.</div></div>';
   S.teams.forEach(function(t){
-    h+='<div class="card"><div class="row"><input id="tn-'+t.id+'" value="'+esc(t.name)+'" maxlength="60">'+
-      '<button class="btn sm blue narrow" data-rename="'+t.id+'">Rename</button>'+
-      '<button class="btn sm red narrow" data-delteam="'+t.id+'">Delete</button></div>';
-    h+='<h3>Players ('+t.players.length+")</h3>";
-    if(!t.players.length)h+='<p class="small">No players yet.</p>';
-    t.players.forEach(function(p,i){
-      h+='<div class="playerrow"><span>'+esc(p)+'</span><button data-delplayer="'+t.id+":"+i+'" title="Remove">✕</button></div>';
-    });
-    h+='<div class="row mt10"><input id="np-'+t.id+'" placeholder="Player name" maxlength="50"><button class="btn sm narrow" data-addplayer="'+t.id+'">Add</button></div>';
-    h+='<label>Or paste many names (one per line)</label><textarea id="bulk-'+t.id+'" placeholder="Player 1&#10;Player 2&#10;Player 3"></textarea>'+
-      '<button class="btn ghost block" data-bulk="'+t.id+'">Add all names</button></div>';
+    var editing=window.__editTeam===t.id;
+    h+='<details class="card"'+(window.__openTeam[t.id]||editing?" open":"")+'><summary class="team-sum" onclick="window.__openTeam[\''+t.id+'\']=!window.__openTeam[\''+t.id+'\']">'+esc(t.name)+' <span class="cnt">('+t.players.length+' players)</span></summary>';
+    if(!editing){
+      if(t.players.length)h+='<ul class="plist">'+t.players.map(function(p){return "<li>"+esc(p)+"</li>"}).join("")+"</ul>";
+      else h+='<p class="small">No players yet.</p>';
+      h+='<button class="btn ghost block mt10" data-editteam="'+t.id+'">Edit</button>';
+    }else{
+      h+='<div class="row mt10"><input id="tn-'+t.id+'" value="'+esc(t.name)+'" maxlength="60">'+
+        '<button class="btn sm blue narrow" data-rename="'+t.id+'">Rename</button>'+
+        '<button class="btn sm red narrow" data-delteam="'+t.id+'">Delete</button></div>';
+      h+='<h3>Players ('+t.players.length+")</h3>";
+      if(!t.players.length)h+='<p class="small">No players yet.</p>';
+      t.players.forEach(function(p,i){
+        h+='<div class="playerrow"><span>'+esc(p)+'</span><button data-delplayer="'+t.id+":"+i+'" title="Remove">✕</button></div>';
+      });
+      h+='<div class="row mt10"><input id="np-'+t.id+'" placeholder="Player name" maxlength="50"><button class="btn sm narrow" data-addplayer="'+t.id+'">Add</button></div>';
+      h+='<button class="btn ghost block mt10" data-doneedit="1">Done</button>';
+    }
+    h+="</details>";
   });
   $("content").innerHTML=h;
-  $("nt-btn").onclick=function(){
-    var n=$("nt-name").value.trim();if(!n)return;
-    S.teams.push({id:uid(),name:n,players:[]});scheduleSave();render();
-  };
   function team(id){return S.teams.filter(function(t){return t.id===id})[0]}
   function addPlayers(t,names){
     names.forEach(function(n){
@@ -952,6 +973,29 @@ function renderScorerTeams(){
       if(!t.players.some(function(p){return p.toLowerCase()===n.toLowerCase()}))t.players.push(n);
     });
   }
+  $("nt-addpl").onclick=function(){
+    window.__newTeamName=$("nt-name").value;
+    var n=$("nt-player").value.trim();if(!n)return;
+    if(!window.__newPlayers.some(function(p){return p.toLowerCase()===n.toLowerCase()}))window.__newPlayers.push(n);
+    render();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-newdel]"),function(b){
+    b.onclick=function(){window.__newTeamName=$("nt-name").value;window.__newPlayers.splice(+b.dataset.newdel,1);render()};
+  });
+  $("nt-btn").onclick=function(){
+    var n=$("nt-name").value.trim();if(!n)return;
+    var pending=$("nt-player").value.trim();
+    if(pending&&!window.__newPlayers.some(function(p){return p.toLowerCase()===pending.toLowerCase()}))window.__newPlayers.push(pending);
+    S.teams.unshift({id:uid(),name:n,players:window.__newPlayers.slice()});
+    window.__newPlayers=[];window.__newTeamName="";
+    scheduleSave();render();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-editteam]"),function(b){
+    b.onclick=function(){window.__editTeam=b.dataset.editteam;window.__openTeam[b.dataset.editteam]=true;render()};
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-doneedit]"),function(b){
+    b.onclick=function(){window.__editTeam=null;render()};
+  });
   Array.prototype.forEach.call(document.querySelectorAll("[data-rename]"),function(b){
     b.onclick=function(){var t=team(b.dataset.rename),v=$("tn-"+t.id).value.trim();if(v){t.name=v;scheduleSave();render()}};
   });
@@ -963,15 +1007,12 @@ function renderScorerTeams(){
           '<button class="btn block" onclick="closeModal()">OK</button>');return;
       }
       confirmBox('Delete team "'+t.name+'" and its players?',function(){
-        S.teams=S.teams.filter(function(x){return x.id!==t.id});scheduleSave();render();
+        S.teams=S.teams.filter(function(x){return x.id!==t.id});window.__editTeam=null;scheduleSave();render();
       });
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-addplayer]"),function(b){
     b.onclick=function(){var t=team(b.dataset.addplayer);addPlayers(t,[$("np-"+t.id).value]);scheduleSave();render()};
-  });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-bulk]"),function(b){
-    b.onclick=function(){var t=team(b.dataset.bulk);addPlayers(t,$("bulk-"+t.id).value.split(/\n|,/));scheduleSave();render()};
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-delplayer]"),function(b){
     b.onclick=function(){
