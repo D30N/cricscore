@@ -711,14 +711,15 @@ function scorecardHtml(m){
     var s=inningsSummary(inn),ex=extrasOf(inn);
     h+='<div class="card"><h2>'+esc(teamName(S,inn.battingTeamId))+" — "+s.runs+"/"+s.wkts+" ("+s.overs+" ov)</h2>";
     h+='<div class="scrollx"><table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>';
-    battingCard(m,inn).forEach(function(r){
-      var star=(!r.out&&!r.dnb&&m.status==="live"&&(inn.striker===r.name||inn.nonStriker===r.name))?" *":"";
+    var cardRows=battingCard(m,inn),yetToBat=cardRows.filter(function(r){return r.dnb});
+    cardRows.filter(function(r){return !r.dnb}).forEach(function(r){
+      var star=(!r.out&&m.status==="live"&&(inn.striker===r.name||inn.nonStriker===r.name))?" *":"";
       h+="<tr><td><b>"+esc(r.name)+star+'</b><span class="dis">'+esc(r.dismissal)+"</span></td>"+
-        (r.dnb?'<td colspan="5" style="color:var(--muted)">did not bat</td>':
-        "<td><b>"+r.runs+"</b></td><td>"+r.balls+"</td><td>"+r.fours+"</td><td>"+r.sixes+"</td><td>"+(r.balls?(r.runs/r.balls*100).toFixed(1):"0.0")+"</td>")+"</tr>";
+        "<td><b>"+r.runs+"</b></td><td>"+r.balls+"</td><td>"+r.fours+"</td><td>"+r.sixes+"</td><td>"+(r.balls?(r.runs/r.balls*100).toFixed(1):"0.0")+"</td></tr>";
     });
     h+='<tr><td>Extras<span class="dis">wd '+ex.wd+" · nb "+ex.nb+" · lb "+ex.lb+" · b "+ex.b+'</span></td><td colspan="5"><b>'+ex.total+"</b></td></tr>";
     h+='<tr><td><b>Total</b></td><td colspan="5"><b>'+s.runs+"/"+s.wkts+" ("+s.overs+" ov)</b></td></tr></table></div>";
+    if(yetToBat.length)h+='<p class="small" style="margin-top:10px"><b style="color:var(--ink)">Yet to bat:</b> <span style="color:var(--muted)">'+yetToBat.map(function(r){return esc(r.name)}).join(", ")+"</span></p>";
     var bowl=bowlingCard(inn);
     if(bowl.length){
       h+='<h3>Bowling</h3><div class="scrollx"><table><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>';
