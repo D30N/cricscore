@@ -259,7 +259,8 @@ body.light .codeval{color:#0b2239}
 .ballpop span{font-size:110px;font-weight:900;animation:ballPop 1.7s ease forwards;text-shadow:0 6px 30px rgba(0,0,0,.45)}
 .ballpop .bp4{color:var(--blue)}.ballpop .bp6{color:var(--gold)}.ballpop .bpw{color:var(--red)}
 @keyframes ballPop{0%{transform:scale(.2) rotate(-8deg);opacity:0}18%{transform:scale(1.25) rotate(2deg);opacity:1}32%{transform:scale(1)}75%{opacity:1}100%{transform:scale(1.05) translateY(-14px);opacity:0}}
-.lbrow{display:flex;align-items:center;gap:12px}
+.lbrow{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.lbrow .icn{width:34px;height:34px;flex:0 0 auto}
 .lbrow .lbv{margin-left:auto;font-size:24px;font-weight:900;color:var(--gold);white-space:nowrap}
 .lbrow .lbl{font-size:12px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
 .lbrow .lbn{font-size:18px;font-weight:800}
@@ -1045,25 +1046,25 @@ function tournamentPoints(){
 function leaderboardsHtml(st){
   var rows=[];
   function row(icon,label,p,val,sub){if(!p)return;
-    rows.push('<div class="card lbrow">'+icn(icon,"lg")+'<div><div class="lbl">'+label+'</div><div class="lbn" style="color:#4fd1c5">'+esc(p.name)+'</div><div class="meta">'+esc(teamName(S,p.teamId))+(sub?" · "+sub:"")+'</div></div><div class="lbv">'+val+'</div></div>');}
+    rows.push('<div class="card lbrow">'+(icon?icn(icon):"")+'<div style="min-width:0"><div class="lbl">'+label+'</div><div class="lbn" style="color:#4fd1c5">'+esc(p.name)+'</div><div class="meta">'+esc(teamName(S,p.teamId))+(sub?" · "+sub:"")+'</div></div><div class="lbv">'+val+'</div></div>');}
   if(st.batting.length)row("orange-cap","Orange Cap · Most Runs",st.batting[0],st.batting[0].runs);
   if(st.bowling.length&&st.bowling[0].wkts>0)row("purple-cap","Purple Cap · Most Wickets",st.bowling[0],st.bowling[0].wkts);
   var hs=st.batting.slice().sort(function(a,b){return b.hs-a.hs||b.runs-a.runs})[0];
-  if(hs&&hs.hs>0)row("bat","Best Batter · Highest Score",hs,hs.hs+(hs.outs<hs.inns?"*":""));
+  if(hs&&hs.hs>0)row("","Best Batter · Highest Score",hs,hs.hs+(hs.outs<hs.inns?"*":""));
   var bf=st.bowling.filter(function(p){return p.wkts>0}).sort(function(a,b){return b.bestW-a.bestW||a.bestR-b.bestR})[0];
-  if(bf)row("ball","Best Bowler · Best Figures",bf,bf.best);
+  if(bf)row("","Best Bowler · Best Figures",bf,bf.best);
   var tp=tournamentPoints();
   var ar=tp.filter(function(p){return p.runs>0&&p.wkts>0})[0];
-  if(ar)row("trophy","Best All-Rounder",ar,ar.pts+" pts",ar.runs+" runs · "+ar.wkts+" wkts");
+  if(ar)row("","Best All-Rounder",ar,ar.pts+" pts",ar.runs+" runs · "+ar.wkts+" wkts");
   var six=st.batting.slice().sort(function(a,b){return b.sixes-a.sixes})[0];
-  if(six&&six.sixes>0)row("bat","Most Sixes",six,six.sixes);
+  if(six&&six.sixes>0)row("","Most Sixes",six,six.sixes);
   var four=st.batting.slice().sort(function(a,b){return b.fours-a.fours})[0];
-  if(four&&four.fours>0)row("bat","Most Fours",four,four.fours);
+  if(four&&four.fours>0)row("","Most Fours",four,four.fours);
   var sr=st.batting.filter(function(p){return p.balls>=6}).sort(function(a,b){return b.sr-a.sr})[0];
-  if(sr)row("bat","Best Strike Rate",sr,Math.round(sr.sr));
+  if(sr)row("","Best Strike Rate",sr,Math.round(sr.sr));
   var ec=st.bowling.filter(function(p){return p.legal>=6}).sort(function(a,b){return a.econ-b.econ})[0];
-  if(ec)row("ball","Best Economy",ec,ec.econ.toFixed(2));
-  if(tp.length&&tp[0].pts>0)row("trophy","Most Valuable Player",tp[0],tp[0].pts+" pts");
+  if(ec)row("","Best Economy",ec,ec.econ.toFixed(2));
+  if(tp.length&&tp[0].pts>0)row("","Most Valuable Player",tp[0],tp[0].pts+" pts");
   return rows.length?rows.join(""):'<div class="card"><div class="empty">No stats yet.</div></div>';
 }
 function showPlayer(tid,name){
