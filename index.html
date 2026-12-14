@@ -1081,11 +1081,22 @@ function renderPoints(){
   else{
     h+='<div class="scrollx"><table><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>NR</th><th>Pts</th><th>NRR</th></tr>';
     rows.forEach(function(r,i){
-      h+="<tr"+(i<2&&r.p>0?' class="caprow"':"")+'><td><b>'+esc(r.name)+"</b></td><td>"+r.p+"</td><td>"+r.w+"</td><td>"+r.l+"</td><td>"+r.t+"</td><td>"+r.nr+"</td><td><b>"+r.pts+"</b></td><td>"+(r.nrr>=0?"+":"")+r.nrr.toFixed(3)+"</td></tr>";
+      h+='<tr class="prow'+(i<2&&r.p>0?" caprow":"")+'" data-team="'+esc(r.name)+'"><td><b>'+esc(r.name)+"</b></td><td>"+r.p+"</td><td>"+r.w+"</td><td>"+r.l+"</td><td>"+r.t+"</td><td>"+r.nr+"</td><td><b>"+r.pts+"</b></td><td>"+(r.nrr>=0?"+":"")+r.nrr.toFixed(3)+"</td></tr>";
     });
     h+="</table></div><p class=\"small\">Win = 2 pts · Tie / No result = 1 pt. NRR counts an all-out innings as full overs.</p>";
   }
   $("content").innerHTML=h+"</div>";
+  Array.prototype.forEach.call(document.querySelectorAll("tr[data-team]"),function(tr){
+    tr.onclick=function(){showSquad(tr.dataset.team)};
+  });
+}
+function showSquad(name){
+  var t=S.teams.filter(function(x){return x.name===name})[0];if(!t)return;
+  var h='<h2 style="text-align:left;color:var(--ink);margin-bottom:2px">'+esc(t.name)+'</h2><div class="meta">Squad · '+t.players.length+' players</div>';
+  h+=t.players.length?'<ul class="plist">'+t.players.map(function(p,i){return "<li>"+(i+1)+". "+esc(p)+"</li>"}).join("")+"</ul>":'<p class="small">No players yet.</p>';
+  h+='<button class="btn block mt10" id="sq-close">Close</button>';
+  showModal(h);
+  $("sq-close").onclick=closeModal;
 }
 
 function fieldingPoints(m){
