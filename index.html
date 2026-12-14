@@ -94,7 +94,7 @@ tr.caprow td{background:rgba(255,210,31,.10)}
 .modal-bg{position:fixed;inset:0;background:rgba(2,8,18,.78);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
 .modal{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px;padding:20px 18px 26px;border:1px solid var(--line)}
 @media(min-width:640px){.modal-bg{align-items:center}.modal{border-radius:18px}}
-.modal h2{margin:0 0 6px;color:var(--gold);font-size:20px}
+.modal h2{margin:0 0 16px;color:var(--gold);font-size:20px;text-align:center}
 .picklist button{display:block;width:100%;text-align:left;padding:14px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
 .checks label{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;padding:9px 4px;border-bottom:1px solid var(--line);margin:0;cursor:pointer}
 .checks input{width:22px;height:22px;flex:0 0 auto}
@@ -239,6 +239,9 @@ details[open]>*:not(summary){animation:fadeUp .25s ease both}
 .badge.live{animation:livePulse 1.6s ease-in-out infinite}
 tr{transition:background-color .2s ease}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+#wk-type{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#wk-type button{height:64px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
 </style>
 </head>
 <body>
@@ -1348,7 +1351,7 @@ function recordBall(m,inn,ball){
 }
 function wicketFlow(m,inn){
   if(!inn.striker||!inn.bowler)return;
-  var types=["Bowled","Caught","LBW","Run Out","Stumped","Hit Wicket","Retired"];
+  var types=["Bowled","Caught","Run Out","Stumped","Hit Wicket","Retired"];
   var sel={type:"Bowled",out:inn.striker,fielder:"",runs:0,ballType:"none"};
   function draw(){
     var needFielder=["Caught","Stumped","Run Out"].indexOf(sel.type)>=0;
