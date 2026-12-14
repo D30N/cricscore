@@ -89,7 +89,7 @@ tr.caprow td{background:rgba(255,210,31,.10)}
 .nowline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--input);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;font-size:15px}
 .nowline button{background:none;border:0;color:var(--ink);font-size:15px;cursor:pointer;text-align:left;padding:2px 0}
 .nowline .who{color:var(--muted);font-size:12px;display:block}
-.savebar{font-size:13px;color:var(--muted);text-align:right;margin-top:8px;min-height:18px}
+.savebar{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;min-height:18px}
 .savebar .fail{color:var(--red);font-weight:700}
 .modal-bg{position:fixed;inset:0;background:rgba(2,8,18,.78);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
 .modal{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px;padding:20px 18px 26px;border:1px solid var(--line)}
@@ -278,6 +278,14 @@ tr.prow{cursor:pointer}
 .lbtext .lbn{font-size:16px;font-weight:800;color:#4fd1c5}
 .lbtext .lbt{font-size:13px;color:var(--muted)}
 .lbtext .lbv{margin-left:auto;font-size:20px;font-weight:900;color:var(--gold);white-space:nowrap}
+
+body.light .pad button{color:#0b2239}
+body.light .chip.b4{background:#b3e0f7;border-color:#b3e0f7;color:#01579b}
+body.light .chip.b6{background:#ffe082;border-color:#ffe082;color:#6d4c00}
+body.light .chip.w{background:#ffcdd2;border-color:#ffcdd2;color:#b71c1c}
+body.light .pad button.four{background:#b3e0f7;color:#01579b}
+body.light .pad button.six{background:#ffe082;color:#6d4c00}
+body.light .pad button.out{background:#ffcdd2;color:#b71c1c}
 </style>
 </head>
 <body>
@@ -619,7 +627,7 @@ function doSave(){
 function renderSaveBar(){
   var el=$("savebar");if(!el)return;
   if(saveState==="saving")el.innerHTML="Saving…";
-  else if(saveState==="saved")el.innerHTML="Saved ✓";
+  else if(saveState==="saved")el.innerHTML="Updated ✓";
   else if(saveState==="failed")el.innerHTML='<span class="fail">Save failed.</span> <button class="btn sm ghost" onclick="doSave()">Retry</button>';
   else el.innerHTML="";
 }
