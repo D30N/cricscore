@@ -242,6 +242,34 @@ tr{transition:background-color .2s ease}
 
 #wk-type{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #wk-type button{height:64px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+
+body.light{--bg:#eef4fb;--bg2:#dbe9f7;--card:#ffffff;--card2:#e8f1fb;--ink:#0b2239;--muted:#4d6780;--line:rgba(11,34,57,.16);--gold:#b8860b;--input:#f4f8fd;--blue:#0277bd;--green:#12805c;--red:#d32f2f}
+body.light .bigscore,body.light .card h3,body.light .logo{color:#0b2239}
+body.light .sc-head{background:#0b3b3f;color:#fff}
+body.light .sc-box{background:#e0f2f1}
+body.light .sc-ytb{background:#fff8e1}
+#theme-btn{position:fixed;top:12px;right:12px;z-index:60;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--gold);font-size:19px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.morebtn{padding:7px 12px;font-size:14px}
+.codeval{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#fff;letter-spacing:2px;font-weight:800}
+body.light .codeval{color:#0b2239}
+.copyicon{background:none;border:0;color:var(--muted);cursor:pointer;padding:4px;vertical-align:middle;margin-left:2px}
+.copyicon svg{display:block}
+.livewrap{position:relative;overflow:hidden}
+.ballpop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5}
+.ballpop span{font-size:110px;font-weight:900;animation:ballPop 1.7s ease forwards;text-shadow:0 6px 30px rgba(0,0,0,.45)}
+.ballpop .bp4{color:var(--blue)}.ballpop .bp6{color:var(--gold)}.ballpop .bpw{color:var(--red)}
+@keyframes ballPop{0%{transform:scale(.2) rotate(-8deg);opacity:0}18%{transform:scale(1.25) rotate(2deg);opacity:1}32%{transform:scale(1)}75%{opacity:1}100%{transform:scale(1.05) translateY(-14px);opacity:0}}
+.lbrow{display:flex;align-items:center;gap:12px}
+.lbrow .lbv{margin-left:auto;font-size:24px;font-weight:900;color:var(--gold);white-space:nowrap}
+.lbrow .lbl{font-size:12px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.lbrow .lbn{font-size:18px;font-weight:800}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pgrid .pc{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px 8px;text-align:center}
+.pgrid .pv{font-size:28px;font-weight:900}
+.pgrid .pl{font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+tr.prow{cursor:pointer}
+.rank{color:var(--muted);font-weight:800;margin-right:6px}
+.potm{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800}
 </style>
 </head>
 <body>
@@ -816,7 +844,7 @@ function liveCardHtml(m){
   if(!inn)return '<div class="card"><div class="empty">Match is about to start…</div></div>';
   var s=inningsSummary(inn);
   var crr=s.legal?(s.runs/(s.legal/6)).toFixed(2):"0.00";
-  var h='<div class="card">';
+  var h='<div class="card livewrap">';
   h+='<div class="meta"><span class="live-dot"></span><b style="color:var(--red)">LIVE</b> · <span title="Watching now"><svg width="15" height="15" viewBox="0 -960 960 960" fill="currentColor" style="vertical-align:-2px"><path d="M480-320q75 0 127.5-52.5T660-500q0-75-52.5-127.5T480-680q-75 0-127.5 52.5T300-500q0 75 52.5 127.5T480-320Zm0-72q-45 0-76.5-31.5T372-500q0-45 31.5-76.5T480-608q45 0 76.5 31.5T588-500q0 45-31.5 76.5T480-392Zm0 252q-146 0-266-82Q94-304 40-500q54-196 174-278t266-82q146 0 266 82t174 278q-54 196-174 278t-266 82Z"/></svg> <b id="viewer-count">'+(viewerCount==null?"-":viewerCount)+"</b> watching</span></div>"+
      '<div class="meta">'+(m.label?esc(m.label)+" · ":"")+m.overs+" overs</div>"+
      (m.toss?'<div class="meta">Toss: '+esc(teamName(S,m.toss.winnerId))+" chose to "+(m.toss.decision==="bat"?"bat":"bowl")+"</div>":"");
@@ -840,8 +868,13 @@ function liveCardHtml(m){
   var freshBall=window.__lastBallCount!=null&&window.__lastBallKey===ballKey&&inn.balls.length>window.__lastBallCount;
   window.__lastBallCount=inn.balls.length;window.__lastBallKey=ballKey;
   if(co.length)h+='<div class="meta" style="margin-top:8px">This over</div><div class="chips">'+co.map(function(b,i){return chipHtml(b,freshBall&&i===co.length-1)}).join("")+"</div>";
-  var last10=inn.balls.slice(-10);
-  if(last10.length>co.length)h+='<div class="meta" style="margin-top:8px">Last 10 balls</div><div class="chips">'+last10.map(function(b,i){return chipHtml(b,freshBall&&i===last10.length-1)}).join("")+"</div>";
+  var prevBalls=inn.balls.slice(0,inn.balls.length-co.length);
+  if(prevBalls.length){var po=[],legalSeen=0;for(var pi=prevBalls.length-1;pi>=0;pi--){po.unshift(prevBalls[pi]);if(prevBalls[pi].extra!=="wd"&&prevBalls[pi].extra!=="nb"){legalSeen++;if(legalSeen>=6)break}}
+    h+='<div class="meta" style="margin-top:8px">Previous over</div><div class="chips">'+po.map(function(b){return chipHtml(b,false)}).join("")+"</div>";}
+  if(freshBall&&inn.balls.length){var lb=inn.balls[inn.balls.length-1];
+    if(lb.wicket)h+='<div class="ballpop"><span class="bpw">W</span></div>';
+    else if(lb.batRuns===6&&lb.extra!=="wd")h+='<div class="ballpop"><span class="bp6">6</span></div>';
+    else if(lb.batRuns===4&&lb.extra!=="wd")h+='<div class="ballpop"><span class="bp4">4</span></div>';}
   h+="</div>";
   return h;
 }
@@ -909,7 +942,7 @@ function renderLive(){
     h+='<div class="card"><h2>Latest result</h2><div style="font-weight:800;font-size:17px">'+
       esc(teamName(S,last.teamAId))+" vs "+esc(teamName(S,last.teamBId))+"</div>"+
       '<div class="meta">'+matchSummaryLine(last)+"</div>"+
-      '<div class="meta"><b style="color:var(--gold)">'+esc(last.result||"")+"</b></div></div>"+scorecardHtml(last,true);
+      '<div class="meta"><b style="color:var(--gold)">'+esc(last.result||"")+"</b></div>"+potmHtml(last)+"</div>"+scorecardHtml(last,true);
   }
   if(!S.matches.length)h+='<div class="card"><div class="empty">Tournament is being set up. Matches will appear here soon.</div></div>';
   c.innerHTML=h;
@@ -923,7 +956,7 @@ function renderMatches(){
         '<div class="card"><div style="font-weight:900;font-size:19px">'+esc(teamName(S,m.teamAId))+" vs "+esc(teamName(S,m.teamBId))+"</div>"+
         '<div class="meta">'+(m.label?esc(m.label)+" · ":"")+m.overs+" overs"+
         (m.toss?" · Toss: "+esc(teamName(S,m.toss.winnerId))+" chose to "+(m.toss.decision==="bat"?"bat":"bowl"):"")+"</div>"+
-        (m.result?'<div class="meta"><b style="color:var(--gold)">'+esc(m.result)+"</b></div>":"")+"</div>"+
+        (m.result?'<div class="meta"><b style="color:var(--gold)">'+esc(m.result)+"</b></div>":"")+potmHtml(m)+"</div>"+
         (m.status==="live"?liveCardHtml(m):"")+scorecardHtml(m,m.status==="completed");
       $("back-m").onclick=function(){selMatchId=null;render()};
       return;
@@ -959,18 +992,109 @@ function renderPoints(){
   }
   $("content").innerHTML=h+"</div>";
 }
+
+function fieldingPoints(m){
+  var pts={};
+  function add(tid,name){if(!name)return;var k=tid+"|"+name;pts[k]=(pts[k]||0)+10}
+  m.innings.forEach(function(inn){
+    if(inn.imported){(inn.imported.batting||[]).forEach(function(r){
+      var d=r.dismissal||"",mm;
+      if(mm=d.match(/^c (.+?) b /))add(inn.bowlingTeamId,mm[1]);
+      else if(mm=d.match(/^st (.+?) b /))add(inn.bowlingTeamId,mm[1]);
+      else if(mm=d.match(/^run out \((.+?)\)/))add(inn.bowlingTeamId,mm[1]);
+    });return}
+    inn.balls.forEach(function(b){
+      if(b.wicket&&b.wicket.fielder&&(b.wicket.type==="Caught"||b.wicket.type==="Stumped"||b.wicket.type==="Run Out"))
+        add(inn.bowlingTeamId,b.wicket.fielder);
+    });
+  });
+  return pts;
+}
+function matchPoints(m){
+  var pts={},fp=fieldingPoints(m);
+  function P(tid,name){var k=tid+"|"+name;if(!pts[k])pts[k]={name:name,teamId:tid,pts:0};return pts[k]}
+  m.innings.forEach(function(inn){
+    battingCard(m,inn).forEach(function(r){if(r.dnb)return;var p=P(inn.battingTeamId,r.name);
+      p.pts+=r.runs+r.fours*1+r.sixes*2;});
+    bowlingCard(inn).forEach(function(r){var p=P(inn.bowlingTeamId,r.name);p.pts+=r.wkts*25;});
+  });
+  Object.keys(fp).forEach(function(k){var i=k.indexOf("|");P(k.slice(0,i),k.slice(i+1)).pts+=fp[k]});
+  return Object.keys(pts).map(function(k){return pts[k]});
+}
+function playerOfMatch(m){
+  if(m.status!=="completed"||m.nr)return null;
+  var list=matchPoints(m);if(!list.length)return null;
+  list.sort(function(a,b){return b.pts-a.pts||((b.teamId===m.winnerId)-(a.teamId===m.winnerId))||a.name.localeCompare(b.name)});
+  return list[0].pts>0?list[0]:null;
+}
+function potmHtml(m){
+  var p=playerOfMatch(m);if(!p)return "";
+  return '<div class="potm">'+icn("trophy","sm")+'Player of the Match: <span style="color:#4fd1c5">'+esc(p.name)+'</span> <span class="meta">('+esc(teamName(S,p.teamId))+" · "+p.pts+' pts)</span></div>';
+}
+function tournamentPoints(){
+  var pts={};
+  S.matches.forEach(function(m){if(m.status==="upcoming")return;
+    matchPoints(m).forEach(function(p){var k=p.teamId+"|"+p.name;
+      if(!pts[k])pts[k]={name:p.name,teamId:p.teamId,pts:0,runs:0,wkts:0};
+      pts[k].pts+=p.pts;});});
+  var st=playerStats(S);
+  st.batting.forEach(function(p){var k=p.teamId+"|"+p.name;if(pts[k])pts[k].runs=p.runs});
+  st.bowling.forEach(function(p){var k=p.teamId+"|"+p.name;if(pts[k])pts[k].wkts=p.wkts});
+  return Object.keys(pts).map(function(k){return pts[k]}).sort(function(a,b){return b.pts-a.pts});
+}
+function leaderboardsHtml(st){
+  var rows=[];
+  function row(icon,label,p,val,sub){if(!p)return;
+    rows.push('<div class="card lbrow">'+icn(icon,"lg")+'<div><div class="lbl">'+label+'</div><div class="lbn" style="color:#4fd1c5">'+esc(p.name)+'</div><div class="meta">'+esc(teamName(S,p.teamId))+(sub?" · "+sub:"")+'</div></div><div class="lbv">'+val+'</div></div>');}
+  if(st.batting.length)row("orange-cap","Orange Cap · Most Runs",st.batting[0],st.batting[0].runs);
+  if(st.bowling.length&&st.bowling[0].wkts>0)row("purple-cap","Purple Cap · Most Wickets",st.bowling[0],st.bowling[0].wkts);
+  var hs=st.batting.slice().sort(function(a,b){return b.hs-a.hs||b.runs-a.runs})[0];
+  if(hs&&hs.hs>0)row("bat","Best Batter · Highest Score",hs,hs.hs+(hs.outs<hs.inns?"*":""));
+  var bf=st.bowling.filter(function(p){return p.wkts>0}).sort(function(a,b){return b.bestW-a.bestW||a.bestR-b.bestR})[0];
+  if(bf)row("ball","Best Bowler · Best Figures",bf,bf.best);
+  var tp=tournamentPoints();
+  var ar=tp.filter(function(p){return p.runs>0&&p.wkts>0})[0];
+  if(ar)row("trophy","Best All-Rounder",ar,ar.pts+" pts",ar.runs+" runs · "+ar.wkts+" wkts");
+  var six=st.batting.slice().sort(function(a,b){return b.sixes-a.sixes})[0];
+  if(six&&six.sixes>0)row("bat","Most Sixes",six,six.sixes);
+  var four=st.batting.slice().sort(function(a,b){return b.fours-a.fours})[0];
+  if(four&&four.fours>0)row("bat","Most Fours",four,four.fours);
+  var sr=st.batting.filter(function(p){return p.balls>=6}).sort(function(a,b){return b.sr-a.sr})[0];
+  if(sr)row("bat","Best Strike Rate",sr,Math.round(sr.sr));
+  var ec=st.bowling.filter(function(p){return p.legal>=6}).sort(function(a,b){return a.econ-b.econ})[0];
+  if(ec)row("ball","Best Economy",ec,ec.econ.toFixed(2));
+  if(tp.length&&tp[0].pts>0)row("trophy","Most Valuable Player",tp[0],tp[0].pts+" pts");
+  return rows.length?rows.join(""):'<div class="card"><div class="empty">No stats yet.</div></div>';
+}
+function showPlayer(tid,name){
+  var st=playerStats(S);
+  var b=st.batting.filter(function(p){return p.teamId===tid&&p.name===name})[0];
+  var w=st.bowling.filter(function(p){return p.teamId===tid&&p.name===name})[0];
+  var mat=Math.max(b?b.mat:0,w?w.mat:0);
+  function cell(v,l){return '<div class="pc"><div class="pv">'+v+'</div><div class="pl">'+l+'</div></div>'}
+  var h='<h2 style="text-align:left;color:var(--ink);margin-bottom:0">'+esc(name)+'</h2><div class="meta">'+esc(teamName(S,tid))+'</div><div class="pgrid">'+
+    cell(mat,"Matches")+cell(b?b.runs:0,"Runs")+
+    cell(b?(b.hs+(b.outs<b.inns?"*":"")):0,"Highest Score")+
+    cell(b?(b.avg===null?"-":b.avg.toFixed(2)):"-","Batting Avg")+
+    cell(b?Math.round(b.sr):0,"Strike Rate")+
+    cell(b?b.sixes:0,"Sixes")+cell(b?b.fours:0,"Fours")+
+    cell(w?w.wkts:0,"Wickets")+cell(w?esc(w.best):"-","Best Bowling")+
+    cell(w&&w.legal?w.econ.toFixed(2):"-","Economy")+
+    '</div><button class="btn block mt10" id="pl-close">Close</button>';
+  showModal(h);
+  $("pl-close").onclick=closeModal;
+}
+
 function renderStats(){
   var st=playerStats(S),h="";
-  if(st.batting.length)h+='<div class="card" style="text-align:center"><img class="icn lg" src="icons/orange-cap.png?v=4" alt=""><b style="color:var(--gold);font-size:18px">Orange Cap - <span style=color:#4fd1c5>'+esc(st.batting[0].name)+'</span></b>'+
-    '<div class="meta">'+esc(teamName(S,st.batting[0].teamId))+" · "+st.batting[0].runs+" runs</div></div>";
-  if(st.bowling.length&&st.bowling[0].wkts>0)h+='<div class="card" style="text-align:center"><img class="icn lg" src="icons/purple-cap.png?v=4" alt=""><b style="color:var(--gold);font-size:18px">Purple Cap - <span style=color:#4fd1c5>'+esc(st.bowling[0].name)+'</span></b>'+
-    '<div class="meta">'+esc(teamName(S,st.bowling[0].teamId))+" · "+st.bowling[0].wkts+" wickets</div></div>";
+  h+='<button class="btn block" id="lb-btn" style="margin:14px 0 0">'+(window.__showLB?"Hide Leaderboards":"Leaderboards")+"</button>";
+  if(window.__showLB)h+=leaderboardsHtml(st);
   h+='<div class="card"><h2>'+icn("bat")+'Batting</h2>';
   if(!st.batting.length)h+='<div class="empty">No batting stats yet.</div>';
   else{
     h+='<div class="scrollx"><table><tr><th>Player</th><th>Mat</th><th>Runs</th><th>HS</th><th>Avg</th><th>SR</th><th>4s</th><th>6s</th></tr>';
     (showAllBat?st.batting:st.batting.slice(0,5)).forEach(function(p,i){
-      h+="<tr"+(i===0?' class="caprow"':"")+'><td><b>'+esc(p.name)+'</b><span class="tm">'+esc(teamName(S,p.teamId))+"</span></td><td>"+p.mat+"</td><td><b>"+p.runs+"</b></td><td>"+p.hs+"</td><td>"+(p.avg===null?"-":p.avg.toFixed(2))+"</td><td>"+p.sr.toFixed(1)+"</td><td>"+p.fours+"</td><td>"+p.sixes+"</td></tr>";
+      h+='<tr class="prow'+(i===0?" caprow":"")+'" data-tid="'+esc(p.teamId)+'" data-name="'+esc(p.name)+'"><td><span class="rank">#'+(i+1)+'</span><b>'+esc(p.name)+'</b><span class="tm">'+esc(teamName(S,p.teamId))+"</span></td><td>"+p.mat+"</td><td><b>"+p.runs+"</b></td><td>"+p.hs+"</td><td>"+(p.avg===null?"-":p.avg.toFixed(2))+"</td><td>"+p.sr.toFixed(1)+"</td><td>"+p.fours+"</td><td>"+p.sixes+"</td></tr>";
     });
     h+="</table></div>";
     if(st.batting.length>5)h+='<button class="btn ghost morebtn" id="more-bat">'+(showAllBat?"Show less":"More")+"</button>";
@@ -980,14 +1104,18 @@ function renderStats(){
   else{
     h+='<div class="scrollx"><table><tr><th>Player</th><th>Mat</th><th>Overs</th><th>Wkts</th><th>Best</th><th>Econ</th><th>Avg</th></tr>';
     (showAllBowl?st.bowling:st.bowling.slice(0,5)).forEach(function(p,i){
-      h+="<tr"+(i===0&&p.wkts>0?' class="caprow"':"")+'><td><b>'+esc(p.name)+'</b><span class="tm">'+esc(teamName(S,p.teamId))+"</span></td><td>"+p.mat+"</td><td>"+p.overs+"</td><td><b>"+p.wkts+"</b></td><td>"+esc(p.best)+"</td><td>"+p.econ.toFixed(2)+"</td><td>"+(p.avg===null?"-":p.avg.toFixed(2))+"</td></tr>";
+      h+='<tr class="prow'+(i===0&&p.wkts>0?" caprow":"")+'" data-tid="'+esc(p.teamId)+'" data-name="'+esc(p.name)+'"><td><span class="rank">#'+(i+1)+'</span><b>'+esc(p.name)+'</b><span class="tm">'+esc(teamName(S,p.teamId))+"</span></td><td>"+p.mat+"</td><td>"+p.overs+"</td><td><b>"+p.wkts+"</b></td><td>"+esc(p.best)+"</td><td>"+p.econ.toFixed(2)+"</td><td>"+(p.avg===null?"-":p.avg.toFixed(2))+"</td></tr>";
     });
     h+="</table></div>";
     if(st.bowling.length>5)h+='<button class="btn ghost morebtn" id="more-bowl">'+(showAllBowl?"Show less":"More")+"</button>";
   }
   $("content").innerHTML=h+"</div>";
+  $("lb-btn").onclick=function(){window.__showLB=!window.__showLB;renderStats()};
   var mb=$("more-bat");if(mb)mb.onclick=function(){showAllBat=!showAllBat;renderStats()};
   var mw=$("more-bowl");if(mw)mw.onclick=function(){showAllBowl=!showAllBowl;renderStats()};
+  Array.prototype.forEach.call(document.querySelectorAll("tr.prow"),function(r){
+    r.onclick=function(){showPlayer(r.dataset.tid,r.dataset.name)};
+  });
 }
 
 /* ================= SCORER: TEAMS ================= */
@@ -1468,5 +1596,5 @@ document.addEventListener("click",function(e){
   }
 },true);
 </script>
-</body>
+<button id="theme-btn" title="Light / dark theme">☀</button><script>try{if(localStorage.getItem("cric_theme")==="light")document.body.classList.add("light")}catch(e){}document.getElementById("theme-btn").onclick=function(){var l=document.body.classList.toggle("light");try{localStorage.setItem("cric_theme",l?"light":"dark")}catch(e){}this.textContent=l?"🌙":"☀"};if(document.body.classList.contains("light"))document.getElementById("theme-btn").textContent="🌙";</script></body>
 </html>
