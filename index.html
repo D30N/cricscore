@@ -235,7 +235,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .modal{animation:popIn .25s cubic-bezier(.2,.9,.3,1.2) both}
 details[open]>*:not(summary){animation:fadeUp .25s ease both}
 .chip{animation:none}
-.chips .chip:last-child{animation:chipPop .35s cubic-bezier(.2,.9,.3,1.4) both}
+.chip.fresh{animation:chipPop .35s cubic-bezier(.2,.9,.3,1.4) both}
 .badge.live{animation:livePulse 1.6s ease-in-out infinite}
 tr{transition:background-color .2s ease}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -755,8 +755,8 @@ function showPinModal(msg){
   $("pin-in").addEventListener("keydown",function(e){if(e.key==="Enter")go()});
 }
 /* - scorecard pieces - */
-function chipHtml(b){
-  var lbl=ballLabel(b),cls="chip";
+function chipHtml(b,fresh){
+  var lbl=ballLabel(b),cls="chip"+(fresh?" fresh":"");
   if(b.wicket&&b.wicket.type!=="Retired")cls+=" w";
   else if(lbl==="4")cls+=" b4";else if(lbl==="6")cls+=" b6";
   else if(b.extra!=="none")cls+=" ex";
@@ -807,9 +807,12 @@ function liveCardHtml(m){
   if(inn.nonStriker)h+='<div class="meta">&nbsp;&nbsp;&nbsp;&nbsp;'+batterLine(m,inn,inn.nonStriker)+"</div>";
   if(inn.bowler)h+='<div class="meta">'+icn("ball","sm")+bowlerLine(inn,inn.bowler)+"</div>";
   var co=currentOverBalls(inn);
-  if(co.length)h+='<div class="meta" style="margin-top:8px">This over</div><div class="chips">'+co.map(chipHtml).join("")+"</div>";
+  var ballKey=m.id+"-"+m.innings.length;
+  var freshBall=window.__lastBallCount!=null&&window.__lastBallKey===ballKey&&inn.balls.length>window.__lastBallCount;
+  window.__lastBallCount=inn.balls.length;window.__lastBallKey=ballKey;
+  if(co.length)h+='<div class="meta" style="margin-top:8px">This over</div><div class="chips">'+co.map(function(b,i){return chipHtml(b,freshBall&&i===co.length-1)}).join("")+"</div>";
   var last10=inn.balls.slice(-10);
-  if(last10.length>co.length)h+='<div class="meta" style="margin-top:8px">Last 10 balls</div><div class="chips">'+last10.map(chipHtml).join("")+"</div>";
+  if(last10.length>co.length)h+='<div class="meta" style="margin-top:8px">Last 10 balls</div><div class="chips">'+last10.map(function(b,i){return chipHtml(b,freshBall&&i===last10.length-1)}).join("")+"</div>";
   h+="</div>";
   return h;
 }
