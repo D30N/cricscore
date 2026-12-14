@@ -234,7 +234,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .modal-bg{animation:fadeUp .2s ease both}
 .modal{animation:popIn .25s cubic-bezier(.2,.9,.3,1.2) both}
 details[open]>*:not(summary){animation:fadeUp .25s ease both}
-.chip{animation:chipPop .25s ease both}
+.chip{animation:none}
+.chips .chip:last-child{animation:chipPop .35s cubic-bezier(.2,.9,.3,1.4) both}
 .badge.live{animation:livePulse 1.6s ease-in-out infinite}
 tr{transition:background-color .2s ease}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
