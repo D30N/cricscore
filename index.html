@@ -299,6 +299,7 @@ body.light .inn-pill.on{background:#a5d6a7;color:#1b5e20}
 
 .inn-pills{flex-wrap:nowrap}
 .inn-pill{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;padding:10px 8px}
+.ok{background:rgba(74,222,128,.15);border:1px solid var(--green);color:var(--ink);padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}
 </style>
 </head>
 <body>
@@ -683,6 +684,35 @@ function startViewerCount(){
   viewerTimer=setInterval(viewerBeat,10000);
 }
 /* ================= HOME ================= */
+
+function loadOngoing(){
+  api("/rest/v1/cric_tournaments?select=code,name,state,updated_at&order=updated_at.desc&limit=50").then(function(rows){
+    var el=$("ongoing");if(!el)return;
+    var pubs=(rows||[]).filter(function(r){return r.state&&r.state.tournament&&r.state.tournament.public});
+    if(!pubs.length){el.innerHTML="";return}
+    var h='<div class="card"><h2>'+icn("live")+'Ongoing Tournaments</h2>';
+    pubs.forEach(function(r){
+      var st=r.state,teams={};
+      (st.teams||[]).forEach(function(t){teams[t.id]=t.name});
+      var live=(st.matches||[]).filter(function(m){return m.status==="live"})[0];
+      var line="";
+      if(live&&live.innings&&live.innings.length){
+        var inn=live.innings[live.innings.length-1];
+        var sum=inningsSummary(inn);
+        line='<span class="badge live">LIVE</span> '+esc(teams[inn.battingTeamId]||"")+" "+sum.runs+"/"+sum.wkts+" ("+sum.overs+" ov) vs "+esc(teams[inn.bowlingTeamId]||"");
+      }else{
+        var done=(st.matches||[]).filter(function(m){return m.status==="completed"});
+        line=done.length?esc(done[done.length-1].result||""):"Matches coming up";
+      }
+      h+='<div class="matchrow" data-ocode="'+esc(r.code)+'"><div class="mt">'+esc(r.name)+'</div><div class="ms">'+line+"</div></div>";
+    });
+    el.innerHTML=h+"</div>";
+    Array.prototype.forEach.call(el.querySelectorAll("[data-ocode]"),function(d){
+      d.onclick=function(){location.search="?t="+encodeURIComponent(d.dataset.ocode)};
+    });
+  }).catch(function(){});
+}
+
 function renderHome(){
   stopPolling();
   var recent=recentList();
@@ -702,7 +732,9 @@ function renderHome(){
     recent.forEach(function(r){h+='<button data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'</span><span class="cd">'+esc(r.code)+"</span></button>"});
     h+="</div></div>";
   }
+  h+='<div id="ongoing"></div>';
   app.innerHTML=h;
+  loadOngoing();
   $("ct-btn").onclick=createTournament;
   $("op-btn").onclick=function(){
     var c=$("op-code").value.trim().toUpperCase();
@@ -758,9 +790,46 @@ function render(){
       tabBtn("matches","Matches",scorerTab,true)+
       '<button class="scorerbtn" id="lock-btn">Lock</button></nav>';
     h+='<div id="savebar" class="savebar"></div><div id="content"></div>';
-    h+='<details style="margin:4px 2px 14px"><summary style="cursor:pointer;color:#f87171;font-weight:700;font-size:15px;list-style:none">▸ Delete tournament</summary><div class="card" style="border:1px solid rgba(248,113,113,.5);margin-top:8px"><p class="small">This permanently deletes this tournament and all its matches from the server. This cannot be undone.</p><button class="btn red" id="del-tourn">Delete this tournament</button></div></details>';
+    h+='<details style="margin:4px 2px 14px"><summary style="cursor:pointer;color:var(--gold);font-weight:700;font-size:15px;list-style:none">▸ Admin tools</summary><div class="card" style="margin-top:8px">'+
+      '<h3>Change scorer PIN</h3><div class="row"><div><label>New PIN (4-8 digits)</label><input id="adm-pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>'+
+      '<div><label>Confirm new PIN</label><input id="adm-pin2" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div></div>'+
+      '<button class="btn block" id="adm-pin-btn">Change PIN</button>'+
+      '<h3>Custom tournament code</h3><label>New code (4-10 letters/numbers)</label><input id="adm-code" maxlength="10" placeholder="e.g. EJ2026" style="text-transform:uppercase;letter-spacing:3px;font-weight:800">'+
+      '<p class="small">The share link will change to the new code. Old link will stop working.</p>'+
+      '<button class="btn block" id="adm-code-btn">Change code</button>'+
+      '<h3>Public listing</h3><p class="small">Show this tournament under Ongoing Tournaments on the CricScore home page, with live scores.</p>'+
+      '<button class="btn block '+(S.tournament.public?"red":"green")+'" id="adm-pub-btn">'+(S.tournament.public?"Make private":"Make public")+"</button>"+
+      '<div id="adm-msg"></div>'+
+      '<h3 style="color:var(--red)">Delete tournament</h3><p class="small">This permanently deletes this tournament and all its matches from the server. This cannot be undone.</p><button class="btn red" id="del-tourn">Delete this tournament</button>'+
+      "</div></details>";
     app.innerHTML=h;renderSaveBar();
     $("lock-btn").onclick=function(){setPin(null);mode="viewer";tab="live";render()};
+    function admMsg(m,ok){var e=$("adm-msg");if(e)e.innerHTML='<div class="'+(ok?"ok":"err")+'">'+esc(m)+"</div>"}
+    $("adm-pin-btn").onclick=function(){
+      var p=$("adm-pin").value.trim(),p2=$("adm-pin2").value.trim();
+      if(!/^\d{4,8}$/.test(p))return admMsg("PIN must be 4 to 8 digits.");
+      if(p!==p2)return admMsg("PINs do not match.");
+      api("/rest/v1/rpc/cric_change_pin",{method:"POST",body:{p_code:CODE,p_pin:getPin(),p_new_pin:p}}).then(function(ok){
+        if(ok){setPin(p);admMsg("PIN changed. Share the new PIN with your scorers.",true)}
+        else admMsg("Could not change PIN.");
+      }).catch(function(e){admMsg("Could not change PIN. "+e.message)});
+    };
+    $("adm-code-btn").onclick=function(){
+      var c=$("adm-code").value.trim().toUpperCase();
+      if(!/^[A-Z0-9]{4,10}$/.test(c))return admMsg("Code must be 4 to 10 letters or numbers.");
+      if(c===CODE)return admMsg("That is already the code.");
+      confirmBox("Change tournament code to "+c+"? The old link will stop working.",function(){
+        api("/rest/v1/rpc/cric_change_code",{method:"POST",body:{p_code:CODE,p_pin:getPin(),p_new_code:c}}).then(function(ok){
+          if(ok){try{sessionStorage.setItem("cric_pin_"+c,getPin());sessionStorage.removeItem(pinKey())}catch(e){}
+            location.search="?t="+encodeURIComponent(c)}
+          else admMsg("That code is already taken. Try another.");
+        }).catch(function(e){admMsg("Could not change code. "+e.message)});
+      });
+    };
+    $("adm-pub-btn").onclick=function(){
+      S.tournament.public=!S.tournament.public;
+      scheduleSave();render();
+    };
     $("del-tourn").onclick=function(){
       confirmBox("Delete tournament \""+S.tournament.name+"\" ("+CODE+") permanently? All matches and stats will be lost.",function(){
         api("/rest/v1/rpc/cric_delete_tournament",{method:"POST",body:{p_code:CODE,p_pin:getPin()}}).then(function(ok){
