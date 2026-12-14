@@ -214,6 +214,30 @@ details.sc-card[open]>summary .sc-head::after{content:"▴"}
 .newpl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .newpl span{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px}
 .newpl button{background:none;border:none;color:#f87171;font-size:15px;cursor:pointer;padding:0 0 0 6px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes chipPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.45}}
+html{scroll-behavior:smooth}
+body{animation:fadeUp .35s ease both}
+#content.anim>*{animation:fadeUp .3s ease both}
+#content.anim>*:nth-child(2){animation-delay:.04s}
+#content.anim>*:nth-child(3){animation-delay:.08s}
+#content.anim>*:nth-child(4){animation-delay:.12s}
+#content.anim>*:nth-child(n+5){animation-delay:.16s}
+.btn,nav.tabs button,.inn-pill,.padbtn,.pickbtn,.matchrow,.recent-item,summary{transition:transform .15s ease,background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+.btn:active,nav.tabs button:active,.inn-pill:active,.padbtn:active,.pickbtn:active{transform:scale(.96)}
+@media(hover:hover){.btn:hover,nav.tabs button:hover,.inn-pill:hover{transform:translateY(-1px)}.matchrow:hover{border-color:var(--gold)}}
+input,select,textarea{transition:border-color .2s ease,box-shadow .2s ease}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,210,31,.18)}
+.modal-bg{animation:fadeUp .2s ease both}
+.modal{animation:popIn .25s cubic-bezier(.2,.9,.3,1.2) both}
+details[open]>*:not(summary){animation:fadeUp .25s ease both}
+.chip{animation:chipPop .25s ease both}
+.badge.live{animation:livePulse 1.6s ease-in-out infinite}
+tr{transition:background-color .2s ease}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -693,6 +717,7 @@ function bindTabs(scorer){
     b.onclick=function(){
       if(scorer)scorerTab=b.dataset.tab;else{tab=b.dataset.tab;selMatchId=null}
       render();
+      var c=$("content");if(c){c.classList.remove("anim");void c.offsetWidth;c.classList.add("anim")}
     };
   });
 }
