@@ -270,7 +270,8 @@ body.light .codeval{color:#0b2239}
 .pgrid .pl{font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-top:2px}
 tr.prow{cursor:pointer}
 .rank{color:var(--muted);font-weight:800;margin-right:6px}
-.potm{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800}
+.potm{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:800;flex-wrap:wrap;line-height:1.4}
+.potm .meta{margin-top:0}
 
 .lbtext{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line)}
 .lbtext:last-child{border-bottom:0}
@@ -1042,7 +1043,7 @@ function playerOfMatch(m){
 }
 function potmHtml(m){
   var p=playerOfMatch(m);if(!p)return "";
-  return '<div class="potm">'+icn("trophy","sm")+'Player of the Match: <span style="color:#4fd1c5">'+esc(p.name)+'</span> <span class="meta">('+esc(teamName(S,p.teamId))+" · "+p.pts+' pts)</span></div>';
+  return '<div class="potm">'+icn("trophy","sm")+'<span>Player of the Match:</span> <span style="color:#4fd1c5">'+esc(p.name)+'</span> <span class="meta">('+esc(teamName(S,p.teamId))+" · "+p.pts+' pts)</span></div>';
 }
 function tournamentPoints(){
   var pts={};
