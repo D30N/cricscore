@@ -182,7 +182,7 @@ details.sc-card>summary .sc-head::after{content:"▾";color:#cfe8ea;font-size:18
 details.sc-card[open]>summary .sc-head::after{content:"▴"}
 .morebtn{width:100%;margin-top:10px}
 
-.inn-pills{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 4px}
+.inn-pills{display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px 14px}
 .inn-pill{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600;cursor:pointer}
 .inn-pill.on{background:#0e9f6e;border-color:#0e9f6e;color:#fff}
 .sc-sum{padding:14px 16px;font-weight:700;font-size:17px}
@@ -817,9 +817,9 @@ function liveCardHtml(m){
   var s=inningsSummary(inn);
   var crr=s.legal?(s.runs/(s.legal/6)).toFixed(2):"0.00";
   var h='<div class="card">';
-  h+='<div class="meta"><span class="live-dot"></span><b style="color:var(--red)">LIVE</b>'+(m.label?" · "+esc(m.label):"")+" · "+m.overs+" overs"+
-     (m.toss?" · Toss: "+esc(teamName(S,m.toss.winnerId))+" chose to "+(m.toss.decision==="bat"?"bat":"bowl"):"")+
-     ' · <span title="Watching now">👁 <b id="viewer-count">'+(viewerCount==null?"-":viewerCount)+"</b> watching</span></div>";
+  h+='<div class="meta"><span class="live-dot"></span><b style="color:var(--red)">LIVE</b> · <span title="Watching now"><svg width="15" height="15" viewBox="0 -960 960 960" fill="currentColor" style="vertical-align:-2px"><path d="M480-320q75 0 127.5-52.5T660-500q0-75-52.5-127.5T480-680q-75 0-127.5 52.5T300-500q0 75 52.5 127.5T480-320Zm0-72q-45 0-76.5-31.5T372-500q0-45 31.5-76.5T480-608q45 0 76.5 31.5T588-500q0 45-31.5 76.5T480-392Zm0 252q-146 0-266-82Q94-304 40-500q54-196 174-278t266-82q146 0 266 82t174 278q-54 196-174 278t-266 82Z"/></svg> <b id="viewer-count">'+(viewerCount==null?"-":viewerCount)+"</b> watching</span></div>"+
+     '<div class="meta">'+(m.label?esc(m.label)+" · ":"")+m.overs+" overs</div>"+
+     (m.toss?'<div class="meta">Toss: '+esc(teamName(S,m.toss.winnerId))+" chose to "+(m.toss.decision==="bat"?"bat":"bowl")+"</div>":"");
   if(m.innings.length===2&&!m.abandoned){
     var s1=inningsSummary(m.innings[0]);
     h+='<div class="meta">'+esc(teamName(S,m.innings[0].battingTeamId))+" "+s1.runs+"/"+s1.wkts+" ("+s1.overs+" ov)</div>";
@@ -932,7 +932,7 @@ function renderMatches(){
   }
   if(!S.matches.length){c.innerHTML='<div class="card"><div class="empty">No matches yet.</div></div>';return}
   var h='<div class="card"><h2>'+icn("matches")+'Matches</h2>';
-  S.matches.forEach(function(m){
+  S.matches.slice().reverse().forEach(function(m){
     var badge=m.status==="live"?'<span class="badge live">LIVE</span>':
       m.status==="completed"?'<span class="badge done">Result</span>':'<span class="badge up">Upcoming</span>';
     h+='<div class="matchrow" data-id="'+esc(m.id)+'"><div class="mt">'+esc(teamName(S,m.teamAId))+" vs "+esc(teamName(S,m.teamBId))+badge+"</div>"+
@@ -1099,7 +1099,7 @@ function renderScorerMatches(){
   }
   h+='<div class="card"><h2>'+icn("matches")+'Matches</h2>';
   if(!S.matches.length)h+='<div class="empty">No matches yet.</div>';
-  S.matches.forEach(function(m){
+  S.matches.slice().reverse().forEach(function(m){
     var badge=m.status==="live"?'<span class="badge live">LIVE</span>':
       m.status==="completed"?'<span class="badge done">Result</span>':'<span class="badge up">Upcoming</span>';
     h+='<div class="matchrow" style="cursor:default"><div class="mt">'+esc(teamName(S,m.teamAId))+" vs "+esc(teamName(S,m.teamBId))+badge+"</div>"+
@@ -1118,7 +1118,7 @@ function renderScorerMatches(){
     var a=$("cm-a").value,b=$("cm-b").value,ov=parseInt($("cm-overs").value,10);
     if(a===b){$("cm-err").innerHTML='<div class="err">Pick two different teams.</div>';return}
     if(!(ov>=1&&ov<=50)){$("cm-err").innerHTML='<div class="err">Overs must be 1–50.</div>';return}
-    S.matches.push({id:uid(),label:$("cm-label").value.trim(),teamAId:a,teamBId:b,overs:ov,
+    S.matches.unshift({id:uid(),label:$("cm-label").value.trim(),teamAId:a,teamBId:b,overs:ov,
       status:"upcoming",toss:null,playing:{},innings:[],result:null,winnerId:null,tie:false,nr:false,createdAt:Date.now()});
     scheduleSave();render();
   };
