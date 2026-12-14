@@ -489,7 +489,7 @@ var SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIs
 var app=document.getElementById("app");
 var CODE=null,S=null,mode="viewer",tab="live",scorerTab="score",selMatchId=null;
 var showAllBat=false,showAllBowl=false;window.__openSc={};window.__innSel={};function selInn(id,i){window.__innSel[id]=i;render()}function toggleSc(k){window.__openSc[k]=!window.__openSc[k]}
-var pollTimer=null,saveTimer=null,saveState="idle",lastUpdated=null,pendingExtra=null;
+var pollTimer=null,viewerTimer=null,viewerCount=null,saveTimer=null,saveState="idle",lastUpdated=null,pendingExtra=null;
 function icn(n,cls){return '<img class="icn'+(cls?" "+cls:"")+'" src="icons/'+n+'.png?v=4" alt="">'}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
@@ -585,7 +585,7 @@ function renderSaveBar(){
   else el.innerHTML="";
 }
 function startPolling(){
-  stopPolling();
+  stopPolling();startViewerCount();
   pollTimer=setInterval(function(){
     if(document.hidden||mode!=="viewer"||!CODE)return;
     fetchTournament(CODE).then(function(row){
@@ -596,7 +596,32 @@ function startPolling(){
     }).catch(function(){});
   },3000);
 }
-function stopPolling(){if(pollTimer)clearInterval(pollTimer);pollTimer=null}
+function stopPolling(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;if(viewerTimer)clearInterval(viewerTimer);viewerTimer=null}
+function viewerId(){
+  try{
+    var id=sessionStorage.getItem("cric_viewer_id");
+    if(!id){id=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem("cric_viewer_id",id)}
+    return id;
+  }catch(e){return "anon"}
+}
+function viewerBeat(){
+  if(!CODE||document.hidden)return;
+  fetch(SUPABASE_URL+"/rest/v1/cric_viewers",{method:"POST",
+    headers:{"apikey":SUPABASE_ANON,"Authorization":"Bearer "+SUPABASE_ANON,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},
+    body:JSON.stringify({code:CODE,viewer_id:viewerId(),last_seen:new Date().toISOString()})
+  }).catch(function(){});
+  var since=new Date(Date.now()-30000).toISOString();
+  api("/rest/v1/cric_viewers?code=eq."+encodeURIComponent(CODE)+"&last_seen=gte."+encodeURIComponent(since)+"&select=viewer_id")
+  .then(function(rows){
+    var n=rows?rows.length:0;
+    if(n!==viewerCount){viewerCount=n;var el=$("viewer-count");if(el)el.textContent=n}
+  }).catch(function(){});
+}
+function startViewerCount(){
+  if(viewerTimer)clearInterval(viewerTimer);
+  viewerBeat();
+  viewerTimer=setInterval(viewerBeat,10000);
+}
 /* ================= HOME ================= */
 function renderHome(){
   stopPolling();
@@ -790,7 +815,8 @@ function liveCardHtml(m){
   var crr=s.legal?(s.runs/(s.legal/6)).toFixed(2):"0.00";
   var h='<div class="card">';
   h+='<div class="meta"><span class="live-dot"></span><b style="color:var(--red)">LIVE</b>'+(m.label?" · "+esc(m.label):"")+" · "+m.overs+" overs"+
-     (m.toss?" · Toss: "+esc(teamName(S,m.toss.winnerId))+" chose to "+(m.toss.decision==="bat"?"bat":"bowl"):"")+"</div>";
+     (m.toss?" · Toss: "+esc(teamName(S,m.toss.winnerId))+" chose to "+(m.toss.decision==="bat"?"bat":"bowl"):"")+
+     ' · <span title="Watching now">👁 <b id="viewer-count">'+(viewerCount==null?"-":viewerCount)+"</b> watching</span></div>";
   if(m.innings.length===2&&!m.abandoned){
     var s1=inningsSummary(m.innings[0]);
     h+='<div class="meta">'+esc(teamName(S,m.innings[0].battingTeamId))+" "+s1.runs+"/"+s1.wkts+" ("+s1.overs+" ov)</div>";
