@@ -1210,10 +1210,9 @@ function renderScorerScore(){
       '<button data-ex="lb" class="ex">LB</button><button data-ex="b" class="ex">B</button>'+
       '<button id="pad-out" class="out">OUT</button>'+
       '<button id="pad-undo" class="undo">↩ UNDO</button></div>'+
-      '<div class="extrarow" id="extra-row"></div>'+
       '<div class="row mt10"><button class="btn ghost" id="end-inn">End innings early</button>'+
       '<button class="btn ghost" id="abandon">Abandon match</button></div>'+
-      '<p class="small">WD = wide · NB = no ball · LB = leg bye · B = bye. Tap WD/NB/LB/B, then tap the runs.</p></div>';
+      '<p class="small">WD = wide · NB = no ball · LB = leg bye · B = bye. Tap WD/NB/LB/B and choose the runs in the popup.</p></div>';
   }
   h+=scorecardHtml(m);
   c.innerHTML=h;
@@ -1246,7 +1245,6 @@ function renderScorerScore(){
     });
   };
   $("abandon").onclick=function(){abandonFlow(m)};
-  if(pendingExtra)showExtraRow(m,inn,pendingExtra,true);
 }
 function outPlayers(m,inn){
   return battingCard(m,inn).filter(function(r){return r.out}).map(function(r){return r.name});
@@ -1270,26 +1268,25 @@ function changeBowler(m,inn,excludeLast){
   },excludeLast&&inn.lastBowler?inn.lastBowler+" bowled the last over and cannot bowl two overs in a row.":"");
   if(!excludeLast)window.__modalLock=false;
 }
-function showExtraRow(m,inn,type,keep){
+function showExtraRow(m,inn,type){
   pendingExtra=type;
-  var row=$("extra-row");if(!row)return;
-  var opts=[],lbl="";
-  if(type==="wd"){lbl="Wide - total wide runs:";opts=[[1,"1 (wide only)"],[2,"2"],[3,"3"],[4,"4"],[5,"5"]]}
-  else if(type==="nb"){lbl="No ball - runs off the bat:";opts=[[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"],[6,"6"]]}
-  else if(type==="lb"){lbl="Leg bye - runs taken:";opts=[[1,"1"],[2,"2"],[3,"3"],[4,"4"]]}
-  else{lbl="Bye - runs taken:";opts=[[1,"1"],[2,"2"],[3,"3"],[4,"4"]]}
-  row.innerHTML='<div class="lbl">'+lbl+'</div>'+
-    opts.map(function(o){return '<button data-v="'+o[0]+'">'+o[1]+"</button>"}).join("")+
-    '<button data-v="cancel" style="color:var(--red)">✕</button>';
-  row.classList.add("show");
-  Array.prototype.forEach.call(row.querySelectorAll("button"),function(b){
+  var opts=[],title="";
+  if(type==="wd"){title="Wide - total wide runs";opts=[[1,"1 (wide only)"],[2,"2"],[3,"3"],[4,"4"],[5,"5"]]}
+  else if(type==="nb"){title="No ball - runs off the bat";opts=[[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"],[6,"6"]]}
+  else if(type==="lb"){title="Leg bye - runs taken";opts=[[1,"1"],[2,"2"],[3,"3"],[4,"4"]]}
+  else{title="Bye - runs taken";opts=[[1,"1"],[2,"2"],[3,"3"],[4,"4"]]}
+  showModal("<h2>"+title+"</h2>"+
+    '<div class="radio-row" id="ex-opts">'+opts.map(function(o){return '<button data-v="'+o[0]+'">'+o[1]+"</button>"}).join("")+"</div>"+
+    '<button class="btn ghost block mt10" id="ex-cancel">Cancel</button>');
+  window.__modalLock=false;
+  $("ex-cancel").onclick=function(){pendingExtra=null;closeModal()};
+  Array.prototype.forEach.call(document.querySelectorAll("#ex-opts button"),function(b){
     b.onclick=function(){
-      if(b.dataset.v==="cancel"){pendingExtra=null;row.classList.remove("show");return}
       var v=+b.dataset.v,ball;
       if(type==="wd")ball={batRuns:0,extra:"wd",extraRuns:v,wicket:null};
       else if(type==="nb")ball={batRuns:v,extra:"nb",extraRuns:1,wicket:null};
       else ball={batRuns:0,extra:type,extraRuns:v,wicket:null};
-      pendingExtra=null;
+      pendingExtra=null;closeModal();
       recordBall(m,inn,ball);
     };
   });
@@ -1325,8 +1322,8 @@ function wicketFlow(m,inn){
   var sel={type:"Bowled",out:inn.striker,fielder:"",runs:0,ballType:"none"};
   function draw(){
     var needFielder=["Caught","Stumped","Run Out"].indexOf(sel.type)>=0;
-    var h="<h2>"+icn("stumps")+"OUT - how?</h2><div class=\"radio-row\" id=\"wk-type\">"+
-      types.map(function(t){var ic={"Bowled":"bowled","Caught":"caught","LBW":"lbw","Run Out":"run-out","Stumped":"stumped","Hit Wicket":"hit-wicket","Retired":"retired"}[t];return '<button data-v="'+t+'" class="'+(sel.type===t?"on":"")+'">'+icn(ic,"sm")+t+"</button>"}).join("")+"</div>";
+    var h="<h2>OUT - how?</h2><div class=\"radio-row\" id=\"wk-type\">"+
+      types.map(function(t){return '<button data-v="'+t+'" class="'+(sel.type===t?"on":"")+'">'+t+"</button>"}).join("")+"</div>";
     if(sel.type==="Run Out"){
       h+='<label>Who is out?</label><div class="radio-row" id="wk-out">'+
         '<button data-v="'+esc(inn.striker)+'" class="'+(sel.out===inn.striker?"on":"")+'">'+esc(inn.striker)+" *</button>"+
@@ -1432,6 +1429,11 @@ function init(){
   });
 }
 init();
+document.addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("button,summary,a.btn,.matchrow,.inn-pill")){
+    if(navigator.vibrate)navigator.vibrate(12);
+  }
+},true);
 </script>
 </body>
 </html>
