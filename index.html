@@ -907,9 +907,6 @@ function render(){
       '<h3>Change scorer PIN</h3><div class="row"><div><label>New PIN (4-8 digits)</label><input id="adm-pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>'+
       '<div><label>Confirm new PIN</label><input id="adm-pin2" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div></div>'+
       '<button class="btn block" id="adm-pin-btn">Change PIN</button>'+
-      '<h3>Custom tournament code</h3><label>New code (4-10 letters/numbers)</label><input id="adm-code" maxlength="10" placeholder="e.g. EJ2026" style="text-transform:uppercase;letter-spacing:3px;font-weight:800">'+
-      '<p class="small">The share link will change to the new code. Old link will stop working.</p>'+
-      '<button class="btn block" id="adm-code-btn">Change code</button>'+
       '<h3>Public listing</h3><p class="small">Show this tournament under Ongoing Tournaments on the CricScore home page, with live scores.</p>'+
       '<button class="btn block '+(S.tournament.public?"red":"green")+'" id="adm-pub-btn">'+(S.tournament.public?"Make private":"Make public")+"</button>"+
       '<div id="adm-msg"></div>'+
@@ -926,18 +923,6 @@ function render(){
         if(ok){setPin(p);admMsg("PIN changed. Share the new PIN with your scorers.",true)}
         else admMsg("Could not change PIN.");
       }).catch(function(e){admMsg("Could not change PIN. "+e.message)});
-    };
-    $("adm-code-btn").onclick=function(){
-      var c=$("adm-code").value.trim().toUpperCase();
-      if(!/^[A-Z0-9]{4,10}$/.test(c))return admMsg("Code must be 4 to 10 letters or numbers.");
-      if(c===CODE)return admMsg("That is already the code.");
-      confirmBox("Change tournament code to "+c+"? The old link will stop working.",function(){
-        api("/rest/v1/rpc/cric_change_code",{method:"POST",body:{p_code:CODE,p_pin:getPin(),p_new_code:c}}).then(function(ok){
-          if(ok){try{sessionStorage.setItem("cric_pin_"+c,getPin());sessionStorage.removeItem(pinKey())}catch(e){}
-            location.search="?t="+encodeURIComponent(c)}
-          else admMsg("That code is already taken. Try another.");
-        }).catch(function(e){admMsg("Could not change code. "+e.message)});
-      });
     };
     $("adm-pub-btn").onclick=function(){
       S.tournament.public=!S.tournament.public;
