@@ -719,7 +719,23 @@ function loadOngoing(){
         var done=(st.matches||[]).filter(function(m){return m.status==="completed"});
         line=done.length?esc(done[done.length-1].result||""):"Matches coming up";
       }
-      return '<div class="matchrow" data-ocode="'+esc(r.code)+'"><div class="mt">'+esc(r.name)+'</div><div class="ms">'+line+"</div></div>";
+      var extra="";
+      var fin=(st.matches||[]).filter(function(m){return m.status==="completed"&&/^final/i.test(m.label||"")})[0];
+      if(fin){
+        var champ=fin.winnerId?teams[fin.winnerId]:"";
+        var tp={};
+        (st.matches||[]).forEach(function(m){if(m.status==="upcoming")return;
+          matchPoints(m).forEach(function(p){var k=p.teamId+"|"+p.name;
+            if(!tp[k])tp[k]={name:p.name,teamId:p.teamId,pts:0};tp[k].pts+=p.pts;});});
+        var pot=Object.keys(tp).map(function(k){return tp[k]}).sort(function(a,b){return b.pts-a.pts})[0];
+        var dt=r.updated_at?new Date(r.updated_at).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"";
+        extra='<div class="ms">Final: '+esc(fin.result||"")+"</div>"+
+          (champ?'<div class="ms">Champions: <b>'+esc(champ)+"</b></div>":"")+
+          (pot?'<div class="ms">Player of the Tournament: <b>'+esc(pot.name)+"</b> ("+esc(teams[pot.teamId]||"")+" · "+pot.pts+" pts)</div>":"")+
+          (dt?'<div class="ms">'+dt+"</div>":"");
+        line="";
+      }
+      return '<div class="matchrow" data-ocode="'+esc(r.code)+'"><div class="mt">'+esc(r.name)+'</div>'+(line?'<div class="ms">'+line+"</div>":"")+extra+"</div>";
     }
     var livePubs=pubs.filter(function(r){return (r.state.matches||[]).some(function(m){return m.status==="live"})});
     var otherPubs=pubs.filter(function(r){return livePubs.indexOf(r)<0});
