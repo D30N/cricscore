@@ -72,6 +72,10 @@ tr.caprow td{background:rgba(255,210,31,.10)}
 .badge.up{background:var(--blue);color:#04121f}
 .empty{color:var(--muted);text-align:center;padding:22px 10px;font-size:15px;line-height:1.6}
 .err{background:rgba(248,113,113,.14);border:1px solid var(--red);color:#fecaca;border-radius:10px;padding:12px;margin:12px 0;font-size:15px}
+body.light .err{color:#b71c1c;background:#ffebee}
+#pin-in.wrong{border:2px solid #e53935!important;animation:pinshake .4s}
+@keyframes pinshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.pinwrong{color:#e53935;font-size:13px;font-weight:700;margin:2px 0 4px;min-height:16px}
 .ok{background:rgba(74,222,128,.13);border:1px solid var(--green);border-radius:10px;padding:12px;margin:12px 0;font-size:15px}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
 .pad button{padding:20px 0;font-size:24px;font-weight:900;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:#fff;cursor:pointer}
@@ -987,7 +991,7 @@ function showPinModal(msg){
   showModal("<h2>"+icn("lock")+"Scorer PIN</h2>"+
     (msg?'<div class="err">'+esc(msg)+"</div>":"")+
     '<p class="small">Enter the tournament PIN to score matches.</p>'+
-    '<label>PIN</label><input id="pin-in" type="password" inputmode="numeric" maxlength="8" placeholder="••••">'+
+    '<div class="pinwrong" id="pin-msg"></div><label>PIN</label><input id="pin-in" type="password" inputmode="numeric" maxlength="8" placeholder="••••">'+
     '<div id="pin-err"></div><div class="row mt10"><button class="btn ghost" id="pin-cancel">Cancel</button><button class="btn" id="pin-ok">Unlock</button></div>');
   setTimeout(function(){var i=$("pin-in");if(i)i.focus()},60);
   $("pin-cancel").onclick=closeModal;
@@ -998,11 +1002,12 @@ function showPinModal(msg){
     api("/rest/v1/rpc/cric_verify_pin",{method:"POST",body:{p_code:CODE,p_pin:pin}})
     .then(function(ok){
       if(ok===true){setPin(pin);closeModal();mode="scorer";scorerTab=liveMatch()?"score":"matches";render()}
-      else{$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-err").innerHTML='<div class="err">Wrong PIN.</div>'}
+      else{$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-msg").textContent="Wrong PIN";var pi=$("pin-in");pi.classList.remove("wrong");void pi.offsetWidth;pi.classList.add("wrong");pi.select()}
     })
     .catch(function(){$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-err").innerHTML='<div class="err">Network error. Try again.</div>'});
   }
   $("pin-ok").onclick=go;
+  $("pin-in").addEventListener("input",function(){$("pin-in").classList.remove("wrong");$("pin-msg").textContent=""});
   $("pin-in").addEventListener("keydown",function(e){if(e.key==="Enter")go()});
 }
 /* - scorecard pieces - */
