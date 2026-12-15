@@ -753,7 +753,7 @@ function loadOngoing(){
           matchPoints(m).forEach(function(p){var k=p.teamId+"|"+p.name;
             if(!tp[k])tp[k]={name:p.name,teamId:p.teamId,pts:0};tp[k].pts+=p.pts;});});
         var pot=Object.keys(tp).map(function(k){return tp[k]}).sort(function(a,b){return b.pts-a.pts})[0];
-        var dt=r.updated_at?new Date(r.updated_at).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"";
+        var dsrc=fin.createdAt||r.updated_at;var dt=dsrc?new Date(dsrc).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"";
         extra='<div class="ms">Final: '+esc(fin.result||"")+"</div>"+
           (champ?'<div class="ms">Champions: <b>'+esc(champ)+"</b></div>":"")+
           (pot?'<div class="ms">Player of the Tournament: <b>'+esc(pot.name)+"</b> ("+esc(teams[pot.teamId]||"")+" · "+pot.pts+" pts)</div>":"")+
