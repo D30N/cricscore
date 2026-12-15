@@ -836,7 +836,7 @@ function renderHome(){
   }
   $("bb-ong").onclick=function(){showSec("ong")};
   $("bb-cre").onclick=function(){showSec("cre")};
-  $("bb-help").onclick=function(){$("sec-help").style.display=$("sec-help").style.display==="none"?"":"none"};
+  $("bb-help").onclick=function(){var sh=$("sec-help");sh.style.display=sh.style.display==="none"?"":"none";if(sh.style.display!=="none")setTimeout(function(){sh.scrollIntoView({behavior:"smooth",block:"start"})},50)};
   $("hl-en").onclick=function(){$("help-en").style.display="";$("help-ml").style.display="none";$("hl-en").classList.add("sel");$("hl-ml").classList.remove("sel")};
   $("hl-ml").onclick=function(){$("help-ml").style.display="";$("help-en").style.display="none";$("hl-ml").classList.add("sel");$("hl-en").classList.remove("sel")};
   $("ct-btn").onclick=createTournament;
