@@ -1820,6 +1820,6 @@ document.addEventListener("click",function(e){
   }
 },true);
 </script>
-<button id="theme-btn" title="Light / dark theme">☀</button><script>try{if(localStorage.getItem("cric_theme")==="light")document.body.classList.add("light")}catch(e){}document.getElementById("theme-btn").onclick=function(){var l=document.body.classList.toggle("light");try{localStorage.setItem("cric_theme",l?"light":"dark")}catch(e){}this.textContent=l?"🌙":"☀"};if(document.body.classList.contains("light"))document.getElementById("theme-btn").textContent="🌙";</script><script data-goatcounter="https://deepakdeon.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<button id="theme-btn" title="Light / dark theme">☀</button><script>try{if(localStorage.getItem("cric_theme")!=="dark")document.body.classList.add("light")}catch(e){document.body.classList.add("light")}document.getElementById("theme-btn").onclick=function(){var l=document.body.classList.toggle("light");try{localStorage.setItem("cric_theme",l?"light":"dark")}catch(e){}this.textContent=l?"🌙":"☀"};if(document.body.classList.contains("light"))document.getElementById("theme-btn").textContent="🌙";</script><script data-goatcounter="https://deepakdeon.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
