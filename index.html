@@ -840,7 +840,15 @@ function renderHome(){
   $("op-btn").onclick=function(){
     var c=$("op-code").value.trim().toUpperCase();
     if(!c){$("op-err").innerHTML='<div class="err">Enter the tournament code.</div>';return}
-    location.search="?t="+encodeURIComponent(c);
+    $("op-btn").disabled=true;$("op-btn").textContent="Checking…";$("op-err").innerHTML="";
+    fetchTournament(c).then(function(row){
+      if(row){location.search="?t="+encodeURIComponent(c)}
+      else{$("op-btn").disabled=false;$("op-btn").textContent="Open";
+        $("op-err").innerHTML='<div class="err">Tournament <b>'+esc(c)+'</b> not found. Check the code and try again.</div>'}
+    }).catch(function(){
+      $("op-btn").disabled=false;$("op-btn").textContent="Open";
+      $("op-err").innerHTML='<div class="err">Network error. Try again.</div>';
+    });
   };
   Array.prototype.forEach.call(document.querySelectorAll(".recent button[data-code]"),function(b){
     b.onclick=function(){location.search="?t="+encodeURIComponent(b.dataset.code)};
