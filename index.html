@@ -306,6 +306,7 @@ body.light .bigbtn.sel{outline-color:#37474f}
 .helpbtn{width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;cursor:pointer;background:#1d3a5f;color:#ffd21f;margin:2px 0 14px}
 body.light .helpbtn{background:#dbeafe;color:#1e40af}
 .helpsteps{margin:6px 0 12px 20px;line-height:1.65}
+.red-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e53935;margin-right:8px;animation:pulse 1.2s infinite;vertical-align:middle}
 .homebtn{display:inline-block;margin:12px 0 0;padding:9px 16px;border-radius:999px;background:#1d3a5f;color:#ffd21f;font-weight:800;font-size:14px;text-decoration:none}
 body.light .homebtn{background:#dbeafe;color:#1e40af}
 .langsw{display:flex;gap:8px;margin:4px 0 12px}
@@ -716,7 +717,22 @@ function loadOngoing(){
       if(live&&live.innings&&live.innings.length){
         var inn=live.innings[live.innings.length-1];
         var sum=inningsSummary(inn);
-        line='<span class="badge live">LIVE</span> '+esc(teams[inn.battingTeamId]||"")+" "+sum.runs+"/"+sum.wkts+" ("+sum.overs+" ov) vs "+esc(teams[inn.bowlingTeamId]||"");
+        var batStats={};
+        (inn.balls||[]).forEach(function(b){
+          if(!batStats[b.striker])batStats[b.striker]={runs:0,balls:0};
+          batStats[b.striker].runs+=b.batRuns||0;
+          if(b.extra!=="wd")batStats[b.striker].balls++;
+        });
+        function bs(n){return n?esc(n)+" "+((batStats[n]||{}).runs||0)+" ("+((batStats[n]||{}).balls||0)+")":""}
+        line='<span class="badge live">LIVE</span> '+esc(live.label||"")+" · "+live.overs+" overs"+
+          '<br><b>'+esc(teams[inn.battingTeamId]||"")+" "+sum.runs+"/"+sum.wkts+" ("+sum.overs+" ov)</b> vs "+esc(teams[inn.bowlingTeamId]||"")+
+          (inn.striker?'<br>'+bs(inn.striker)+" * · "+bs(inn.nonStriker):"");
+        if(live.innings.length>1){
+          var tgt=inningsSummary(live.innings[0]).runs+1;
+          var need=tgt-sum.runs, ballsLeft=live.overs*6-sum.legal;
+          if(need>0)line+='<br>Target '+tgt+" · Need "+need+" off "+ballsLeft+" balls";
+        }
+        line+='<br><span data-watch="'+esc(r.code)+'"></span>';
       }else{
         var done=(st.matches||[]).filter(function(m){return m.status==="completed"});
         line=done.length?esc(done[done.length-1].result||""):"Matches coming up";
@@ -741,7 +757,7 @@ function loadOngoing(){
     }
     var livePubs=pubs.filter(function(r){return (r.state.matches||[]).some(function(m){return m.status==="live"})});
     var otherPubs=pubs.filter(function(r){return livePubs.indexOf(r)<0});
-    var h='<div class="card"><h2>'+icn("live")+'Live Tournaments</h2>';
+    var h='<div class="card"><h2>'+'<span class="red-dot"></span>Live Tournaments</h2>';
     h+=livePubs.length?livePubs.map(rowHtml).join(""):'<div class="empty">No live tournaments</div>';
     h+="</div>";
     if(otherPubs.length){
@@ -751,8 +767,13 @@ function loadOngoing(){
     Array.prototype.forEach.call(el.querySelectorAll("[data-ocode]"),function(d){
       d.onclick=function(){location.search="?t="+encodeURIComponent(d.dataset.ocode)};
     });
+    var since=new Date(Date.now()-30000).toISOString();
+    Array.prototype.forEach.call(el.querySelectorAll("[data-watch]"),function(sp){
+      api("/rest/v1/cric_viewers?code=eq."+encodeURIComponent(sp.dataset.watch)+"&last_seen=gte."+encodeURIComponent(since)+"&select=viewer_id")
+      .then(function(rows){sp.textContent=(rows?rows.length:0)+" watching"}).catch(function(){});
+    });
   }).catch(function(){
-    var el=$("ongoing");if(el)el.innerHTML='<div class="card"><h2>'+icn("live")+'Live Tournaments</h2><div class="empty">No live tournaments</div></div>';
+    var el=$("ongoing");if(el)el.innerHTML='<div class="card"><h2>'+'<span class="red-dot"></span>Live Tournaments</h2><div class="empty">No live tournaments</div></div>';
   });
 }
 
@@ -857,7 +878,7 @@ function createTournament(){
 function liveMatch(){return S.matches.filter(function(m){return m.status==="live"})[0]||null}
 function render(){
   if(!S)return;
-  var h='<a class="homebtn" href="./">&#8962; Home</a><h1 class="tname">'+esc(S.tournament.name)+'</h1><div class="sub">Code: <span class="codeval">'+esc(CODE)+'</span><button class="copyicon" id="code-copy" title="Copy code"><svg width="17" height="17" viewBox="0 -960 960 960" fill="currentColor"><path d="M360-240q-50 0-85-35t-35-85v-480q0-50 35-85t85-35h480q50 0 85 35t35 85v480q0 50-35 85t-85 35H360Zm0-80h480v-480H360v480ZM120-80q-50 0-85-35t-35-85v-560h80v560h560v80H120Zm240-240v-480 480Z"/></svg></button></div>';
+  var h='<div style="text-align:center"><a class="homebtn" href="./">&#8962; Home</a></div><h1 class="tname">'+esc(S.tournament.name)+'</h1><div class="sub">Code: <span class="codeval">'+esc(CODE)+'</span><button class="copyicon" id="code-copy" title="Copy code"><svg width="17" height="17" viewBox="0 -960 960 960" fill="currentColor"><path d="M360-240q-50 0-85-35t-35-85v-480q0-50 35-85t85-35h480q50 0 85 35t35 85v480q0 50-35 85t-85 35H360Zm0-80h480v-480H360v480ZM120-80q-50 0-85-35t-35-85v-560h80v560h560v80H120Zm240-240v-480 480Z"/></svg></button></div>';
   var showShare=false;
   try{showShare=sessionStorage.getItem("cric_share_"+CODE)==="1"}catch(e){}
   if(showShare)h+=sharePanelHtml();
