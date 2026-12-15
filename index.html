@@ -1237,7 +1237,7 @@ function playerOfMatch(m){
 }
 function potmHtml(m){
   var p=playerOfMatch(m);if(!p)return "";
-  return '<div class="potm"><span>\U0001f3c5</span> <span>Player of the Match:</span> <span style="color:#4fd1c5">'+esc(p.name)+'</span> <span class="meta">('+esc(teamName(S,p.teamId))+" · "+p.pts+' pts)</span></div>';
+  return '<div class="potm"><span>🏅</span> <span>Player of the Match:</span> <span style="color:#4fd1c5">'+esc(p.name)+'</span> <span class="meta">('+esc(teamName(S,p.teamId))+" · "+p.pts+' pts)</span></div>';
 }
 function tournamentPoints(){
   var pts={};
