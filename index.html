@@ -715,7 +715,7 @@ function startViewerCount(){
 function loadOngoing(){
   api("/rest/v1/cric_tournaments?select=code,name,state,updated_at&order=updated_at.desc&limit=50").then(function(rows){
     var el=$("ongoing");if(!el)return;
-    var pubs=(rows||[]).filter(function(r){return r.state&&r.state.tournament&&r.state.tournament.public});
+    var pubs=(rows||[]).filter(function(r){return r.state&&r.state.tournament&&r.state.tournament.public&&!r.state.tournament.deleted});
     function rowHtml(r){
       var st=r.state,teams={};
       (st.teams||[]).forEach(function(t){teams[t.id]=t.name});
@@ -845,7 +845,7 @@ function renderHome(){
     if(!c){$("op-err").innerHTML='<div class="err">Enter the tournament code.</div>';return}
     $("op-btn").disabled=true;$("op-btn").textContent="Checking…";$("op-err").innerHTML="";
     fetchTournament(c).then(function(row){
-      if(row){location.search="?t="+encodeURIComponent(c)}
+      if(row&&!(row.state&&row.state.tournament&&row.state.tournament.deleted)){location.search="?t="+encodeURIComponent(c)}
       else{$("op-btn").disabled=false;$("op-btn").textContent="Open";
         $("op-err").innerHTML='<div class="err">Tournament <b>'+esc(c)+'</b> not found. Check the code and try again.</div>'}
     }).catch(function(){
@@ -929,8 +929,9 @@ function render(){
       scheduleSave();render();
     };
     $("del-tourn").onclick=function(){
-      confirmBox("Delete tournament \""+S.tournament.name+"\" ("+CODE+") permanently? All matches and stats will be lost.",function(){
-        api("/rest/v1/rpc/cric_delete_tournament",{method:"POST",body:{p_code:CODE,p_pin:getPin()}}).then(function(ok){
+      confirmBox("Delete tournament \""+S.tournament.name+"\" ("+CODE+")? It will be hidden and permanently removed after 30 days.",function(){
+        S.tournament.deleted=true;S.tournament.deletedAt=Date.now();
+        api("/rest/v1/rpc/cric_save_state",{method:"POST",body:{p_code:CODE,p_pin:getPin(),p_state:S}}).then(function(ok){
           if(ok){setPin(null);try{var l=recentList().filter(function(x){return x.code!==CODE});localStorage.setItem("cric_recent",JSON.stringify(l))}catch(e){}location.href=location.pathname}
           else alert("Could not delete. PIN may be wrong.");
         }).catch(function(e){alert("Could not delete. "+e.message)});
@@ -1781,7 +1782,7 @@ function init(){
   CODE=code;
   app.innerHTML='<div class="empty">Loading tournament…</div>';
   fetchTournament(code).then(function(row){
-    if(!row){
+    if(!row||(row.state&&row.state.tournament&&row.state.tournament.deleted)){
       app.innerHTML='<div class="card"><div class="empty">Tournament <b>'+esc(code)+'</b> not found.<br>Check the code and try again.</div>'+
         '<button class="btn block" onclick="location.search=\'\'">← Home</button></div>';
       return;
