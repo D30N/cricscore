@@ -306,6 +306,8 @@ body.light .bigbtn.sel{outline-color:#37474f}
 .helpbtn{width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;cursor:pointer;background:#1d3a5f;color:#ffd21f;margin:2px 0 14px}
 body.light .helpbtn{background:#dbeafe;color:#1e40af}
 .helpsteps{margin:6px 0 12px 20px;line-height:1.65}
+.homebtn{display:inline-block;margin:12px 0 0;padding:9px 16px;border-radius:999px;background:#1d3a5f;color:#ffd21f;font-weight:800;font-size:14px;text-decoration:none}
+body.light .homebtn{background:#dbeafe;color:#1e40af}
 .langsw{display:flex;gap:8px;margin:4px 0 12px}
 .langsw button{flex:1 1 0;border:0;border-radius:10px;padding:11px;font-size:15px;font-weight:800;cursor:pointer;background:#1d3a5f;color:#cfe3ff}
 .langsw button.sel{background:var(--gold);color:#06121f}
@@ -855,7 +857,7 @@ function createTournament(){
 function liveMatch(){return S.matches.filter(function(m){return m.status==="live"})[0]||null}
 function render(){
   if(!S)return;
-  var h='<h1 class="tname">'+esc(S.tournament.name)+'</h1><div class="sub">Code: <span class="codeval">'+esc(CODE)+'</span><button class="copyicon" id="code-copy" title="Copy code"><svg width="17" height="17" viewBox="0 -960 960 960" fill="currentColor"><path d="M360-240q-50 0-85-35t-35-85v-480q0-50 35-85t85-35h480q50 0 85 35t35 85v480q0 50-35 85t-85 35H360Zm0-80h480v-480H360v480ZM120-80q-50 0-85-35t-35-85v-560h80v560h560v80H120Zm240-240v-480 480Z"/></svg></button></div>';
+  var h='<a class="homebtn" href="./">&#8962; Home</a><h1 class="tname">'+esc(S.tournament.name)+'</h1><div class="sub">Code: <span class="codeval">'+esc(CODE)+'</span><button class="copyicon" id="code-copy" title="Copy code"><svg width="17" height="17" viewBox="0 -960 960 960" fill="currentColor"><path d="M360-240q-50 0-85-35t-35-85v-480q0-50 35-85t85-35h480q50 0 85 35t35 85v480q0 50-35 85t-85 35H360Zm0-80h480v-480H360v480ZM120-80q-50 0-85-35t-35-85v-560h80v560h560v80H120Zm240-240v-480 480Z"/></svg></button></div>';
   var showShare=false;
   try{showShare=sessionStorage.getItem("cric_share_"+CODE)==="1"}catch(e){}
   if(showShare)h+=sharePanelHtml();
