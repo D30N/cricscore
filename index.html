@@ -727,7 +727,7 @@ function loadOngoing(){
     h+=livePubs.length?livePubs.map(rowHtml).join(""):'<div class="empty">No live tournaments</div>';
     h+="</div>";
     if(otherPubs.length){
-      h+='<div class="card"><h2>'+icn("trophy")+'Ongoing Tournaments</h2>'+otherPubs.map(rowHtml).join("")+"</div>";
+      h+='<div class="card"><h2>'+icn("trophy")+'Recent Tournaments</h2>'+otherPubs.map(rowHtml).join("")+"</div>";
     }
     el.innerHTML=h;
     Array.prototype.forEach.call(el.querySelectorAll("[data-ocode]"),function(d){
