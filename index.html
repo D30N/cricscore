@@ -724,7 +724,7 @@ function loadOngoing(){
           if(b.extra!=="wd")batStats[b.striker].balls++;
         });
         function bs(n){return n?esc(n)+" "+((batStats[n]||{}).runs||0)+" ("+((batStats[n]||{}).balls||0)+")":""}
-        line='<span class="badge live">LIVE</span> '+esc(live.label||"")+" · "+live.overs+" overs"+
+        line='<span class="red-dot"></span>'+esc(live.label||"")+" · "+live.overs+" overs"+
           '<br><b>'+esc(teams[inn.battingTeamId]||"")+" "+sum.runs+"/"+sum.wkts+" ("+sum.overs+" ov)</b> vs "+esc(teams[inn.bowlingTeamId]||"")+
           (inn.striker?'<br>'+bs(inn.striker)+" * · "+bs(inn.nonStriker):"");
         if(live.innings.length>1){
@@ -757,7 +757,7 @@ function loadOngoing(){
     }
     var livePubs=pubs.filter(function(r){return (r.state.matches||[]).some(function(m){return m.status==="live"})});
     var otherPubs=pubs.filter(function(r){return livePubs.indexOf(r)<0});
-    var h='<div class="card"><h2>'+'<span class="red-dot"></span>Live Tournaments</h2>';
+    var h='<div class="card"><h2>'+icn("live")+'Live Tournaments</h2>';
     h+=livePubs.length?livePubs.map(rowHtml).join(""):'<div class="empty">No live tournaments</div>';
     h+="</div>";
     if(otherPubs.length){
@@ -773,7 +773,7 @@ function loadOngoing(){
       .then(function(rows){sp.textContent=(rows?rows.length:0)+" watching"}).catch(function(){});
     });
   }).catch(function(){
-    var el=$("ongoing");if(el)el.innerHTML='<div class="card"><h2>'+'<span class="red-dot"></span>Live Tournaments</h2><div class="empty">No live tournaments</div></div>';
+    var el=$("ongoing");if(el)el.innerHTML='<div class="card"><h2>'+icn("live")+'Live Tournaments</h2><div class="empty">No live tournaments</div></div>';
   });
 }
 
