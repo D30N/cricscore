@@ -306,6 +306,11 @@ body.light .bigbtn.sel{outline-color:#37474f}
 .helpbtn{width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;cursor:pointer;background:#1d3a5f;color:#ffd21f;margin:2px 0 14px}
 body.light .helpbtn{background:#dbeafe;color:#1e40af}
 .helpsteps{margin:6px 0 12px 20px;line-height:1.65}
+.langsw{display:flex;gap:8px;margin:4px 0 12px}
+.langsw button{flex:1 1 0;border:0;border-radius:10px;padding:11px;font-size:15px;font-weight:800;cursor:pointer;background:#1d3a5f;color:#cfe3ff}
+.langsw button.sel{background:var(--gold);color:#06121f}
+body.light .langsw button{background:#dbeafe;color:#1e40af}
+body.light .langsw button.sel{background:#ffe082;color:#5d4300}
 body.light nav.tabs button.on{background:#ffe082;color:#5d4300;border-color:#ffe082}
 body.light .inn-pill.on{background:#a5d6a7;color:#1b5e20}
 
@@ -701,9 +706,7 @@ function loadOngoing(){
   api("/rest/v1/cric_tournaments?select=code,name,state,updated_at&order=updated_at.desc&limit=50").then(function(rows){
     var el=$("ongoing");if(!el)return;
     var pubs=(rows||[]).filter(function(r){return r.state&&r.state.tournament&&r.state.tournament.public});
-    if(!pubs.length){el.innerHTML="";return}
-    var h='<div class="card"><h2>'+icn("live")+'Ongoing Tournaments</h2>';
-    pubs.forEach(function(r){
+    function rowHtml(r){
       var st=r.state,teams={};
       (st.teams||[]).forEach(function(t){teams[t.id]=t.name});
       var live=(st.matches||[]).filter(function(m){return m.status==="live"})[0];
@@ -716,13 +719,23 @@ function loadOngoing(){
         var done=(st.matches||[]).filter(function(m){return m.status==="completed"});
         line=done.length?esc(done[done.length-1].result||""):"Matches coming up";
       }
-      h+='<div class="matchrow" data-ocode="'+esc(r.code)+'"><div class="mt">'+esc(r.name)+'</div><div class="ms">'+line+"</div></div>";
-    });
-    el.innerHTML=h+"</div>";
+      return '<div class="matchrow" data-ocode="'+esc(r.code)+'"><div class="mt">'+esc(r.name)+'</div><div class="ms">'+line+"</div></div>";
+    }
+    var livePubs=pubs.filter(function(r){return (r.state.matches||[]).some(function(m){return m.status==="live"})});
+    var otherPubs=pubs.filter(function(r){return livePubs.indexOf(r)<0});
+    var h='<div class="card"><h2>'+icn("live")+'Live Tournaments</h2>';
+    h+=livePubs.length?livePubs.map(rowHtml).join(""):'<div class="empty">No live tournaments</div>';
+    h+="</div>";
+    if(otherPubs.length){
+      h+='<div class="card"><h2>'+icn("trophy")+'Ongoing Tournaments</h2>'+otherPubs.map(rowHtml).join("")+"</div>";
+    }
+    el.innerHTML=h;
     Array.prototype.forEach.call(el.querySelectorAll("[data-ocode]"),function(d){
       d.onclick=function(){location.search="?t="+encodeURIComponent(d.dataset.ocode)};
     });
-  }).catch(function(){});
+  }).catch(function(){
+    var el=$("ongoing");if(el)el.innerHTML='<div class="card"><h2>'+icn("live")+'Live Tournaments</h2><div class="empty">No live tournaments</div></div>';
+  });
 }
 
 function renderHome(){
@@ -753,20 +766,20 @@ function renderHome(){
   h+='</div>';
   h+='<button class="helpbtn" id="bb-help">Help</button>';
   h+='<div id="sec-help" style="display:none">'+'<div class="card"><h2>Help - How to create a tournament</h2>'+
-    '<p class="small"><b>English</b></p><ol class="helpsteps">'+
+    '<div class="langsw"><button id="hl-en" class="sel">English</button><button id="hl-ml">\u0d2e\u0d32\u0d2f\u0d3e\u0d33\u0d02</button></div><div id="help-en"><ol class="helpsteps">'+
     '<li>Tap <b>Create Tournament</b> above.</li>'+
     '<li>Type your tournament name and set a scorer PIN (4-8 digits). Confirm the PIN and tap Create Tournament.</li>'+
     '<li>You get a tournament code and a share link. Send the link to everyone - viewers need no app and no login.</li>'+
     '<li>Tap <b>Scorer</b>, enter the PIN, and add your teams and players.</li>'+
     '<li>Create a match, do the toss, pick the playing players, and start scoring ball by ball.</li>'+
     '<li>Share the PIN only with your scorers. To show your tournament on this home page, open Admin tools in Scorer mode and tap Make public.</li></ol>'+
-    '<p class="small"><b>\u0d2e\u0d32\u0d2f\u0d3e\u0d33\u0d02</b></p><ol class="helpsteps">'+
+    '</div><div id="help-ml" style="display:none"><ol class="helpsteps">'+
     '<li>\u0d2e\u0d41\u0d15\u0d33\u0d3f\u0d7d <b>Create Tournament</b> \u0d05\u0d2e\u0d7c\u0d24\u0d4d\u0d24\u0d41\u0d15.</li>'+
     '<li>\u0d1f\u0d42\u0d7c\u0d23\u0d2e\u0d46\u0d28\u0d4d\u0d31\u0d3f\u0d28\u0d4d\u0d31\u0d46 \u0d2a\u0d47\u0d30\u0d41\u0d02 \u0d38\u0d4d\u0d15\u0d4b\u0d31\u0d7c PIN-\u0d09\u0d02 (4-8 \u0d05\u0d15\u0d4d\u0d15\u0d02) \u0d15\u0d4a\u0d1f\u0d41\u0d24\u0d4d\u0d24\u0d4d Create Tournament \u0d05\u0d2e\u0d7c\u0d24\u0d4d\u0d24\u0d41\u0d15.</li>'+
     '<li>\u0d12\u0d30\u0d41 \u0d15\u0d4b\u0d21\u0d41\u0d02 \u0d32\u0d3f\u0d19\u0d4d\u0d15\u0d41\u0d02 \u0d15\u0d3f\u0d1f\u0d4d\u0d1f\u0d41\u0d02. \u0d32\u0d3f\u0d19\u0d4d\u0d15\u0d4d \u0d0e\u0d32\u0d4d\u0d32\u0d3e\u0d35\u0d7c\u0d15\u0d4d\u0d15\u0d41\u0d02 \u0d05\u0d2f\u0d15\u0d4d\u0d15\u0d41\u0d15, \u0d15\u0d3e\u0d23\u0d41\u0d28\u0d4d\u0d28\u0d35\u0d7c\u0d15\u0d4d\u0d15\u0d4d \u0d06\u0d2a\u0d4d\u0d2a\u0d41\u0d02 \u0d32\u0d4b\u0d17\u0d3f\u0d28\u0d41\u0d02 \u0d35\u0d47\u0d23\u0d4d\u0d1f.</li>'+
     '<li><b>Scorer</b> \u0d05\u0d2e\u0d7c\u0d24\u0d4d\u0d24\u0d3f PIN \u0d15\u0d4a\u0d1f\u0d41\u0d24\u0d4d\u0d24\u0d4d \u0d1f\u0d40\u0d2e\u0d41\u0d15\u0d33\u0d46\u0d2f\u0d41\u0d02 \u0d15\u0d33\u0d3f\u0d15\u0d4d\u0d15\u0d3e\u0d30\u0d46\u0d2f\u0d41\u0d02 \u0d1a\u0d47\u0d7c\u0d15\u0d4d\u0d15\u0d41\u0d15.</li>'+
     '<li>\u0d2e\u0d3e\u0d1a\u0d4d\u0d1a\u0d4d \u0d09\u0d23\u0d4d\u0d1f\u0d3e\u0d15\u0d4d\u0d15\u0d3f \u0d1f\u0d4b\u0d38\u0d4d \u0d1a\u0d46\u0d2f\u0d4d\u0d24\u0d4d \u0d15\u0d33\u0d3f\u0d15\u0d4d\u0d15\u0d3e\u0d30\u0d46 \u0d24\u0d3f\u0d30\u0d1e\u0d4d\u0d1e\u0d46\u0d1f\u0d41\u0d24\u0d4d\u0d24\u0d4d \u0d38\u0d4d\u0d15\u0d4b\u0d31\u0d3f\u0d02\u0d17\u0d4d \u0d24\u0d41\u0d1f\u0d19\u0d4d\u0d19\u0d41\u0d15.</li>'+
-    '<li>PIN \u0d38\u0d4d\u0d15\u0d4b\u0d31\u0d7c\u0d2e\u0d3e\u0d7c\u0d15\u0d4d\u0d15\u0d4d \u0d2e\u0d3e\u0d24\u0d4d\u0d30\u0d02 \u0d15\u0d4a\u0d1f\u0d41\u0d15\u0d4d\u0d15\u0d41\u0d15. \u0d1f\u0d42\u0d7c\u0d23\u0d2e\u0d46\u0d28\u0d4d\u0d31\u0d4d \u0d39\u0d4b\u0d02 \u0d2a\u0d47\u0d1c\u0d3f\u0d7d \u0d15\u0d3e\u0d23\u0d3f\u0d15\u0d4d\u0d15\u0d3e\u0d7b Scorer-\u0d32\u0d46 Admin tools-\u0d7d Make public \u0d05\u0d2e\u0d7c\u0d24\u0d4d\u0d24\u0d41\u0d15.</li></ol></div>'+'</div>';
+    '<li>PIN \u0d38\u0d4d\u0d15\u0d4b\u0d31\u0d7c\u0d2e\u0d3e\u0d7c\u0d15\u0d4d\u0d15\u0d4d \u0d2e\u0d3e\u0d24\u0d4d\u0d30\u0d02 \u0d15\u0d4a\u0d1f\u0d41\u0d15\u0d4d\u0d15\u0d41\u0d15. \u0d1f\u0d42\u0d7c\u0d23\u0d2e\u0d46\u0d28\u0d4d\u0d31\u0d4d \u0d39\u0d4b\u0d02 \u0d2a\u0d47\u0d1c\u0d3f\u0d7d \u0d15\u0d3e\u0d23\u0d3f\u0d15\u0d4d\u0d15\u0d3e\u0d7b Scorer-\u0d32\u0d46 Admin tools-\u0d7d Make public \u0d05\u0d2e\u0d7c\u0d24\u0d4d\u0d24\u0d41\u0d15.</li></ol></div></div>'+'</div>';
   app.innerHTML=h;
   loadOngoing();
   function showSec(which){
@@ -779,6 +792,8 @@ function renderHome(){
   $("bb-ong").onclick=function(){showSec("ong")};
   $("bb-cre").onclick=function(){showSec("cre")};
   $("bb-help").onclick=function(){showSec($("sec-help").style.display==="none"?"help":"ong")};
+  $("hl-en").onclick=function(){$("help-en").style.display="";$("help-ml").style.display="none";$("hl-en").classList.add("sel");$("hl-ml").classList.remove("sel")};
+  $("hl-ml").onclick=function(){$("help-ml").style.display="";$("help-en").style.display="none";$("hl-ml").classList.add("sel");$("hl-en").classList.remove("sel")};
   $("ct-btn").onclick=createTournament;
   $("op-btn").onclick=function(){
     var c=$("op-code").value.trim().toUpperCase();
