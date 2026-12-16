@@ -935,7 +935,7 @@ function render(){
     h+='<details style="margin:4px 2px 14px"><summary style="cursor:pointer;color:var(--gold);font-weight:700;font-size:15px;list-style:none">▸ Admin tools</summary><div class="card" style="margin-top:8px">'+
       '<h3>Change scorer PIN</h3><div class="row"><div><label>New PIN (4-8 digits)</label><input id="adm-pin" type="text" class="pinmask" name="cricpin" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div>'+
       '<div><label>Confirm new PIN</label><input id="adm-pin2" type="text" class="pinmask" name="cricpin" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div></div>'+
-      '<button class="btn block" id="adm-pin-btn">Change PIN</button>'+
+      '<button class="btn block" id="adm-pin-btn">Change PIN</button><div id="adm-pin-msg"></div>'+
       '<h3>Download data</h3><p class="small">PDF with points table, matches, batting and bowling stats.</p><button class="btn block" id="adm-pdf-btn">Download PDF</button>'+
       '<h3>Public listing</h3><p class="small">Show this tournament under Ongoing Tournaments on the CricScore home page, with live scores.</p>'+
       '<button class="btn block '+(S.tournament.public?"red":"green")+'" id="adm-pub-btn">'+(S.tournament.public?"Make private":"Make public")+"</button>"+
@@ -944,13 +944,13 @@ function render(){
       "</div></details>";
     app.innerHTML=h;renderSaveBar();
     "lock-btn" in window;$("lock-btn").onclick=function(){var b=$("lock-btn");if(b.classList.contains("exiting"))return;b.textContent="Exiting...";b.classList.add("exiting");setTimeout(function(){api("/rest/v1/rpc/cric_scorer_release",{method:"POST",body:{p_code:CODE,p_holder:scorerHolder()}}).catch(function(){});stopScorerBeat();setPin(null);mode="viewer";tab="live";window.__scorerSeen=false;render()},1000)};
-    function admMsg(m,ok){var e=$("adm-msg");if(e)e.innerHTML='<div class="'+(ok?"ok":"err")+'">'+esc(m)+"</div>"}
+    function admMsg(m,ok){var e=$("adm-pin-msg")||$("adm-msg");if(e)e.innerHTML='<div class="'+(ok?"ok":"err")+'">'+esc(m)+"</div>"}
     if($("adm-pin-btn"))$("adm-pin-btn").onclick=function(){
       var p=$("adm-pin").value.trim(),p2=$("adm-pin2").value.trim();
       if(!/^\d{4,8}$/.test(p))return admMsg("PIN must be 4 to 8 digits.");
-      if(p!==p2)return admMsg("PINs do not match.");
+      if(p!==p2)return admMsg("PINs do not match. Type the same PIN in both boxes.");
       api("/rest/v1/rpc/cric_change_pin",{method:"POST",body:{p_code:CODE,p_pin:getPin(),p_new_pin:p}}).then(function(ok){
-        if(ok){setPin(p);admMsg("PIN changed. Share the new PIN with your scorers.",true)}
+        if(ok){setPin(p);admMsg("New PIN saved. Share the new PIN with your scorers.",true);$("adm-pin").value="";$("adm-pin2").value=""}
         else admMsg("Could not change PIN.");
       }).catch(function(e){admMsg("Could not change PIN. "+e.message)});
     };
