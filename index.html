@@ -616,6 +616,8 @@ function normalizeState(row){
 function pinKey(){return "cric_pin_"+CODE}
 function getPin(){try{return sessionStorage.getItem(pinKey())}catch(e){return null}}
 function setPin(p){try{p?sessionStorage.setItem(pinKey(),p):sessionStorage.removeItem(pinKey())}catch(e){}}
+function markScorerDevice(code){try{localStorage.setItem("cric_scorer_"+code,"1")}catch(e){}}
+function isScorerDevice(){try{return localStorage.getItem("cric_scorer_"+CODE)==="1"||!!getPin()}catch(e){return !!getPin()}}
 function rememberRecent(code,name){
   try{
     var list=JSON.parse(localStorage.getItem("cric_recent")||"[]").filter(function(x){return x.code!==code});
@@ -853,7 +855,7 @@ function renderHome(){
     if(!c){$("op-err").innerHTML='<div class="err">Enter the tournament code.</div>';return}
     $("op-btn").disabled=true;$("op-btn").textContent="Checking…";$("op-err").innerHTML="";
     fetchTournament(c).then(function(row){
-      if(row&&!(row.state&&row.state.tournament&&row.state.tournament.deleted)){location.search="?t="+encodeURIComponent(c)}
+      if(row&&!(row.state&&row.state.tournament&&row.state.tournament.deleted)){markScorerDevice(c);location.search="?t="+encodeURIComponent(c)}
       else{$("op-btn").disabled=false;$("op-btn").textContent="Open";
         $("op-err").innerHTML='<div class="err">Tournament <b>'+esc(c)+'</b> not found. Check the code and try again.</div>'}
     }).catch(function(){
@@ -887,7 +889,7 @@ function createTournament(){
     var code=res&&(res.code||(Array.isArray(res)&&res[0]&&res[0].code));
     if(!code)throw new Error("No code returned");
     CODE=code;
-    try{sessionStorage.setItem("cric_pin_"+code,pin);sessionStorage.setItem("cric_share_"+code,"1")}catch(e){}
+    try{sessionStorage.setItem("cric_pin_"+code,pin);sessionStorage.setItem("cric_share_"+code,"1")}catch(e){}markScorerDevice(code);
     location.search="?t="+encodeURIComponent(code);
   })
   .catch(function(e){
@@ -968,10 +970,10 @@ function render(){
     h+='<nav class="tabs">'+
       tabBtn("live","Live",tab)+tabBtn("matches","Matches",tab)+
       tabBtn("points","Table",tab)+tabBtn("stats","Stats",tab)+
-      '<button class="scorerbtn" id="unlock-btn">Scorer</button></nav>';
+      (isScorerDevice()?'<button class="scorerbtn" id="unlock-btn">Scorer</button>':"")+'</nav>';
     h+='<div id="content"></div>';
     app.innerHTML=h;
-    $("unlock-btn").onclick=function(){
+    if($("unlock-btn"))$("unlock-btn").onclick=function(){
       if(getPin()){mode="scorer";scorerTab="score";render()}
       else showPinModal();
     };
