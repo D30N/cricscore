@@ -632,6 +632,8 @@ function pinKey(){return "cric_pin_"+CODE}
 function getPin(){try{return sessionStorage.getItem(pinKey())}catch(e){return null}}
 function setPin(p){try{p?sessionStorage.setItem(pinKey(),p):sessionStorage.removeItem(pinKey())}catch(e){}}
 function markScorerDevice(code){try{localStorage.setItem("cric_scorer_"+code,"1")}catch(e){}}
+function markCreatorDevice(code){try{localStorage.setItem("cric_creator_"+code,"1")}catch(e){}}
+function isCreatorDevice(){try{return localStorage.getItem("cric_creator_"+CODE)==="1"}catch(e){return false}}
 function isScorerDevice(){try{return localStorage.getItem("cric_scorer_"+CODE)==="1"||!!getPin()}catch(e){return !!getPin()}}
 function rememberRecent(code,name){
   try{
@@ -904,7 +906,7 @@ function createTournament(){
     var code=res&&(res.code||(Array.isArray(res)&&res[0]&&res[0].code));
     if(!code)throw new Error("No code returned");
     CODE=code;
-    try{sessionStorage.setItem("cric_pin_"+code,pin);sessionStorage.setItem("cric_share_"+code,"1")}catch(e){}markScorerDevice(code);
+    try{sessionStorage.setItem("cric_pin_"+code,pin);sessionStorage.setItem("cric_share_"+code,"1")}catch(e){}markScorerDevice(code);markCreatorDevice(code);
     location.search="?t="+encodeURIComponent(code);
   })
   .catch(function(e){
@@ -930,9 +932,9 @@ function render(){
       '<button class="scorerbtn" id="lock-btn">Exit Scorer</button></nav>';
     h+='<div id="savebar" class="savebar"></div><div id="content"></div>';
     h+='<details style="margin:4px 2px 14px"><summary style="cursor:pointer;color:var(--gold);font-weight:700;font-size:15px;list-style:none">▸ Admin tools</summary><div class="card" style="margin-top:8px">'+
-      '<h3>Change scorer PIN</h3><div class="row"><div><label>New PIN (4-8 digits)</label><input id="adm-pin" type="text" class="pinmask" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div>'+
+      (isCreatorDevice()?'<h3>Change scorer PIN</h3><div class="row"><div><label>New PIN (4-8 digits)</label><input id="adm-pin" type="text" class="pinmask" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div>'+
       '<div><label>Confirm new PIN</label><input id="adm-pin2" type="text" class="pinmask" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div></div>'+
-      '<button class="btn block" id="adm-pin-btn">Change PIN</button>'+
+      '<button class="btn block" id="adm-pin-btn">Change PIN</button>':"")+
       '<h3>Download data</h3><p class="small">PDF with points table, matches, batting and bowling stats.</p><button class="btn block" id="adm-pdf-btn">Download PDF</button>'+
       '<h3>Public listing</h3><p class="small">Show this tournament under Ongoing Tournaments on the CricScore home page, with live scores.</p>'+
       '<button class="btn block '+(S.tournament.public?"red":"green")+'" id="adm-pub-btn">'+(S.tournament.public?"Make private":"Make public")+"</button>"+
@@ -942,7 +944,7 @@ function render(){
     app.innerHTML=h;renderSaveBar();
     "lock-btn" in window;$("lock-btn").onclick=function(){var b=$("lock-btn");if(b.classList.contains("exiting"))return;b.textContent="Exiting...";b.classList.add("exiting");setTimeout(function(){setPin(null);mode="viewer";tab="live";window.__scorerSeen=false;render()},1000)};
     function admMsg(m,ok){var e=$("adm-msg");if(e)e.innerHTML='<div class="'+(ok?"ok":"err")+'">'+esc(m)+"</div>"}
-    $("adm-pin-btn").onclick=function(){
+    if($("adm-pin-btn"))$("adm-pin-btn").onclick=function(){
       var p=$("adm-pin").value.trim(),p2=$("adm-pin2").value.trim();
       if(!/^\d{4,8}$/.test(p))return admMsg("PIN must be 4 to 8 digits.");
       if(p!==p2)return admMsg("PINs do not match.");
