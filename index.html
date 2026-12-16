@@ -944,7 +944,7 @@ function render(){
       "</div></details>";
     app.innerHTML=h;renderSaveBar();
     "lock-btn" in window;$("lock-btn").onclick=function(){var b=$("lock-btn");if(b.classList.contains("exiting"))return;b.textContent="Exiting...";b.classList.add("exiting");setTimeout(function(){api("/rest/v1/rpc/cric_scorer_release",{method:"POST",body:{p_code:CODE,p_holder:scorerHolder()}}).catch(function(){});stopScorerBeat();setPin(null);mode="viewer";tab="live";window.__scorerSeen=false;render()},1000)};
-    function admMsg(m,ok){var e=$("adm-pin-msg")||$("adm-msg");if(!e)return;e.innerHTML='<div class="'+(ok?"ok":"err")+'">'+esc(m)+"</div>";clearTimeout(window.__admMsgT);window.__admMsgT=setTimeout(function(){if(e)e.innerHTML=""},4000)}
+    function admMsg(m,ok){var e=$("adm-pin-msg")||$("adm-msg");if(!e)return;e.innerHTML='<div class="'+(ok?"ok":"err")+'">'+esc(m)+"</div>";clearTimeout(window.__admMsgT);window.__admMsgT=setTimeout(function(){if(e)e.innerHTML=""},5000)}
     if($("adm-pin-btn"))$("adm-pin-btn").onclick=function(){
       if(window.__pinChangedAt&&Date.now()-window.__pinChangedAt<60000)return admMsg("Please try again after sometime.");
       var p=$("adm-pin").value.trim(),p2=$("adm-pin2").value.trim();
