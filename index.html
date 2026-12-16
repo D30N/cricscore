@@ -319,10 +319,10 @@ body.scorer-mode{background:linear-gradient(180deg,#0a4a52,#06303a 55%,#04222a)}
 body.light.scorer-mode{background:linear-gradient(180deg,#a8e0d8,#d9f2ee 55%,#e8f7f4)}
 body.scorer-mode .card{border:1px solid rgba(46,196,182,.45)}
 body.light.scorer-mode .card{border:1px solid rgba(0,121,107,.35)}
-.scorernote{background:linear-gradient(90deg,#0e7c86,#2ec4b6);color:#fff!important;border-radius:12px;padding:10px;margin:12px 0 4px;animation:scorerIn .45s ease}
+.scorernote{background:linear-gradient(90deg,#0e7c86,#2ec4b6);color:#fff!important;border-radius:12px;padding:10px;margin:12px 0 4px}
+.scorernote.anim{animation:scorerIn .45s ease}
 body.light .scorernote{background:linear-gradient(90deg,#00796b,#26a69a)}
 @keyframes scorerIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-body.scorer-mode #app{animation:scorerIn .35s ease}
 .scorernote{text-align:center;font-weight:700;color:var(--teal,#2ec4b6);margin:10px 0 2px;font-size:15px}
 nav.tabs button.scorerbtn{color:var(--teal,#2ec4b6)}
 body.light .scorernote,body.light nav.tabs button.scorerbtn{color:#00796b}
@@ -919,7 +919,7 @@ function render(){
   try{showShare=sessionStorage.getItem("cric_share_"+CODE)==="1"}catch(e){}
   if(showShare)h+=sharePanelHtml();
   if(mode==="scorer"){
-    h+='<div class="scorernote">You\u2019re now in the scorer page</div>';
+    h+='<div class="scorernote'+(window.__scorerSeen?"":" anim")+'">You\u2019re now in the scorer page</div>';window.__scorerSeen=true;
     h+='<nav class="tabs">'+
       tabBtn("score","Score",scorerTab,true)+tabBtn("teams","Teams",scorerTab,true)+
       tabBtn("matches","Matches",scorerTab,true)+
