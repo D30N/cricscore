@@ -1924,7 +1924,7 @@ function init(){
     rememberRecent(code,S.tournament.name);
     var fresh=false;
     try{fresh=sessionStorage.getItem("cric_share_"+code)==="1"}catch(e){}
-    if(fresh&&getPin()){mode="scorer";scorerTab="teams"}
+    if(getPin()){mode="scorer";scorerTab=fresh?"teams":(liveMatch()?"score":"matches")}
     render();startPolling();
   }).catch(function(e){
     app.innerHTML='<div class="card"><div class="empty">Could not load. Check your internet.<br><span class="small">'+esc(e.message)+'</span></div>'+
