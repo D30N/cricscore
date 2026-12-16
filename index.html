@@ -705,7 +705,7 @@ function startPolling(){
         lastUpdated=row.updated_at;S=normalizeState(row);render();
       }
     }).catch(function(){});
-  },3000);
+  },2000);
 }
 function stopPolling(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;if(viewerTimer)clearInterval(viewerTimer);viewerTimer=null}
 function viewerId(){
@@ -1067,7 +1067,7 @@ function currentOverBalls(inn){
     cur.push(b);
     if(isLegal(b))legal++;
   });
-  /* if over just completed, cur holds that over; keep showing it */
+  if(legal>0&&legal%6===0&&inn.bowler&&inn.bowler!==inn.lastBowler)return [];
   return cur;
 }
 function batterLine(match,inn,name){
@@ -1848,7 +1848,7 @@ function recordBall(m,inn,ball){
     return;
   }
   function afterBatter(){
-    if(ev.needBowler)setTimeout(function(){changeBowler(m,inn,true)},3000);
+    if(ev.needBowler)setTimeout(function(){changeBowler(m,inn,true)},2000);
   }
   if(ev.needBatter){
     var outs=outPlayers(m,inn);
@@ -1858,7 +1858,7 @@ function recordBall(m,inn,ball){
     setTimeout(function(){pickPlayer("New batter",cands,function(p){
       if(!inn.striker)inn.striker=p;else inn.nonStriker=p;
       scheduleSave();render();afterBatter();
-    })},3000);
+    })},2000);
   }else afterBatter();
 }
 function wicketFlow(m,inn){
