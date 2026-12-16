@@ -1046,8 +1046,7 @@ function showPinModal(msg){
   showModal("<h2>"+icn("lock")+"Scorer PIN</h2>"+
     (msg?'<div class="err">'+esc(msg)+"</div>":"")+
     '<p class="small">Enter the tournament PIN to score matches.</p>'+
-    '<div class="pinwrong" id="pin-msg"></div><label>PIN</label><input id="pin-in" type="text" readonly class="pinmask" name="cricpin" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other">'+
-    '<div class="pinpad" id="pin-pad">'+[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(function(d){return d===""?"<span></span>":'<button data-d="'+d+'">'+d+"</button>"}).join("")+"</div>"+
+    '<div class="pinwrong" id="pin-msg"></div><label>PIN</label><input id="pin-in" type="text" class="pinmask" name="cricpin" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other">'+
     '<div id="pin-err"></div><div class="row mt10"><button class="btn ghost" id="pin-cancel">Cancel</button><button class="btn" id="pin-ok">Unlock</button></div>');
   $("pin-cancel").onclick=closeModal;
   var lockTimer=null;
@@ -1079,14 +1078,6 @@ function showPinModal(msg){
     })
     .catch(function(){$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-err").innerHTML='<div class="err">Network error. Try again.</div>'});
   }
-  Array.prototype.forEach.call($("pin-pad").querySelectorAll("button"),function(b){
-    b.onclick=function(){
-      var i=$("pin-in");if(i.disabled)return;
-      if(b.dataset.d==="⌫")i.value=i.value.slice(0,-1);
-      else if(i.value.length<8)i.value+=b.dataset.d;
-      i.classList.remove("wrong");if($("pin-msg").textContent==="Wrong PIN")$("pin-msg").textContent="";
-    };
-  });
   $("pin-ok").onclick=go;
   $("pin-in").addEventListener("input",function(){$("pin-in").classList.remove("wrong");$("pin-msg").textContent=""});
   $("pin-in").addEventListener("keydown",function(e){if(e.key==="Enter")go()});
