@@ -1147,6 +1147,9 @@ function renderLive(){
   if(!S.matches.length)h+='<div class="card"><div class="empty">Tournament is being set up. Matches will appear here soon.</div></div>';
   c.innerHTML=h;
 }
+function sortedMatches(){var rank={live:0,upcoming:1,completed:2};
+  return S.matches.map(function(m,i){return{m:m,i:i}}).sort(function(a,b){
+    return (rank[a.m.status]-rank[b.m.status])||(b.i-a.i)}).map(function(x){return x.m})}
 function renderMatches(){
   var c=$("content");
   if(selMatchId){
@@ -1165,7 +1168,7 @@ function renderMatches(){
   }
   if(!S.matches.length){c.innerHTML='<div class="card"><div class="empty">No matches yet.</div></div>';return}
   var h='<div class="card"><h2>'+icn("matches")+'Matches</h2>';
-  S.matches.slice().reverse().forEach(function(m){
+  sortedMatches().forEach(function(m){
     var badge=m.status==="live"?'<span class="badge live">LIVE</span>':
       m.status==="completed"?'<span class="badge done">Result</span>':'<span class="badge up">Upcoming</span>';
     h+='<div class="matchrow" data-id="'+esc(m.id)+'"><div class="mt">'+esc(teamName(S,m.teamAId))+" vs "+esc(teamName(S,m.teamBId))+badge+"</div>"+
@@ -1570,7 +1573,7 @@ function renderScorerMatches(){
   }
   h+='<div class="card"><h2>'+icn("matches")+'Matches</h2>';
   if(!S.matches.length)h+='<div class="empty">No matches yet.</div>';
-  S.matches.slice().reverse().forEach(function(m){
+  sortedMatches().forEach(function(m){
     var badge=m.status==="live"?'<span class="badge live">LIVE</span>':
       m.status==="completed"?'<span class="badge done">Result</span>':'<span class="badge up">Upcoming</span>';
     h+='<div class="matchrow" style="cursor:default"><div class="mt">'+esc(teamName(S,m.teamAId))+" vs "+esc(teamName(S,m.teamBId))+badge+"</div>"+
