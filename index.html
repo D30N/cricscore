@@ -1000,7 +1000,7 @@ function render(){
     app.innerHTML=h;
     if($("unlock-btn"))$("unlock-btn").onclick=function(){
       var b=$("unlock-btn");if(b.classList.contains("entering"))return;
-      b.textContent="Entering scorer...";b.classList.add("entering");
+      b.textContent="Entering...";b.classList.add("entering");
       setTimeout(function(){
         if(getPin()){mode="scorer";scorerTab="score";render()}
         else{render();showPinModal()}
