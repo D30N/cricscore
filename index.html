@@ -941,7 +941,7 @@ function render(){
     $("del-tourn").onclick=function(){
       showModal("<h2>Delete tournament?</h2><p>\""+esc(S.tournament.name)+"\" will be hidden and permanently removed after 30 days.</p>"+
         '<p class="small">To confirm, type the tournament code <b>'+esc(CODE)+'</b> below.</p>'+
-        '<input id="del-code" placeholder="'+esc(CODE)+'" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:3px;font-weight:800">'+
+        '<input id="del-code" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:3px;font-weight:800">'+
         '<div class="pinwrong" id="del-err"></div>'+
         '<div class="row mt10"><button class="btn ghost" id="del-no">Cancel</button><button class="btn red" id="del-yes" disabled>Delete</button></div>');
       $("del-no").onclick=closeModal;
