@@ -740,7 +740,7 @@ function startViewerCount(){
 function loadOngoing(){
   api("/rest/v1/cric_tournaments?select=code,name,state,updated_at&order=updated_at.desc&limit=50").then(function(rows){
     var el=$("ongoing");if(!el)return;
-    var pubs=(rows||[]).filter(function(r){return r.state&&r.state.tournament&&r.state.tournament.public&&!r.state.tournament.deleted});
+    var pubs=(rows||[]).filter(function(r){return r.state&&r.state.tournament&&r.state.tournament.public&&!r.state.tournament.deleted&&(r.state.matches||[]).length>0});
     function rowHtml(r){
       var st=r.state,teams={};
       (st.teams||[]).forEach(function(t){teams[t.id]=t.name});
