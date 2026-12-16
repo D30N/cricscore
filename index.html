@@ -933,9 +933,9 @@ function render(){
       '<button class="scorerbtn" id="lock-btn">Exit Scorer</button></nav>';
     h+='<div id="savebar" class="savebar"></div><div id="content"></div>';
     h+='<details style="margin:4px 2px 14px"><summary style="cursor:pointer;color:var(--gold);font-weight:700;font-size:15px;list-style:none">▸ Admin tools</summary><div class="card" style="margin-top:8px">'+
-      (isCreatorDevice()?'<h3>Change scorer PIN</h3><div class="row"><div><label>New PIN (4-8 digits)</label><input id="adm-pin" type="text" class="pinmask" name="cricpin" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div>'+
+      '<h3>Change scorer PIN</h3><div class="row"><div><label>New PIN (4-8 digits)</label><input id="adm-pin" type="text" class="pinmask" name="cricpin" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div>'+
       '<div><label>Confirm new PIN</label><input id="adm-pin2" type="text" class="pinmask" name="cricpin" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div></div>'+
-      '<button class="btn block" id="adm-pin-btn">Change PIN</button>':"")+
+      '<button class="btn block" id="adm-pin-btn">Change PIN</button>'+
       '<h3>Download data</h3><p class="small">PDF with points table, matches, batting and bowling stats.</p><button class="btn block" id="adm-pdf-btn">Download PDF</button>'+
       '<h3>Public listing</h3><p class="small">Show this tournament under Ongoing Tournaments on the CricScore home page, with live scores.</p>'+
       '<button class="btn block '+(S.tournament.public?"red":"green")+'" id="adm-pub-btn">'+(S.tournament.public?"Make private":"Make public")+"</button>"+
