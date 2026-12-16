@@ -910,7 +910,7 @@ function render(){
       '<h3>Public listing</h3><p class="small">Show this tournament under Ongoing Tournaments on the CricScore home page, with live scores.</p>'+
       '<button class="btn block '+(S.tournament.public?"red":"green")+'" id="adm-pub-btn">'+(S.tournament.public?"Make private":"Make public")+"</button>"+
       '<div id="adm-msg"></div>'+
-      '<h3>Download data</h3><p class="small">Colourful PDF with points table, matches, batting and bowling stats.</p><button class="btn block" id="adm-pdf-btn">Download PDF</button>'+
+      '<h3>Download data</h3><p class="small">PDF with points table, matches, batting and bowling stats.</p><button class="btn block" id="adm-pdf-btn">Download PDF</button>'+
       '<h3 style="color:var(--red)">Delete tournament</h3><p class="small">This permanently deletes this tournament and all its matches from the server. This cannot be undone.</p><button class="btn red" id="del-tourn">Delete this tournament</button>'+
       "</div></details>";
     app.innerHTML=h;renderSaveBar();
@@ -1180,24 +1180,30 @@ function renderMatches(){
 function downloadPdf(){
   var st=playerStats(S),rows=pointsTable(S),tp=tournamentPoints();
   var fin=S.matches.filter(function(m){return m.status==="completed"&&/^final/i.test(m.label||"")})[0];
+  var dt=new Date(fin&&fin.createdAt?fin.createdAt:Date.now()).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
   function tbl(head,body){return '<table><tr>'+head.map(function(x){return '<th>'+x+'</th>'}).join("")+'</tr>'+body+'</table>'}
   var h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(S.tournament.name)+'</title><style>'+
-  'body{font-family:Arial,sans-serif;margin:24px;color:#12233d}h1{color:#0b3d5c;text-align:center;margin:0}'+
-  '.sub{text-align:center;color:#666;margin:4px 0 18px}h2{background:linear-gradient(90deg,#0b3d5c,#0e7c86);color:#fff;padding:8px 12px;border-radius:8px;font-size:17px;margin:22px 0 8px}'+
+  'body{font-family:Arial,sans-serif;margin:24px;color:#12233d}h1{color:#0b3d5c;text-align:center;margin:0;font-size:30px}'+
+  '.sub{text-align:center;color:#666;margin:6px 0 18px}h2{background:linear-gradient(90deg,#0b3d5c,#0e7c86);color:#fff;padding:8px 12px;border-radius:8px;font-size:17px;margin:0 0 10px}'+
   'table{width:100%;border-collapse:collapse;font-size:13px}th{background:#ffd21f;color:#12233d;padding:7px;text-align:left}'+
   'td{padding:6px 7px;border-bottom:1px solid #e3e8ef}tr:nth-child(even) td{background:#f2f7fb}'+
-  '.champ{background:linear-gradient(90deg,#ffd21f,#ffb300);border-radius:12px;padding:14px;text-align:center;font-size:18px;font-weight:bold}'+
-  '.foot{text-align:center;color:#888;margin-top:26px;font-size:12px}.page{page-break-before:always}h2:first-of-type{margin-top:0}@media print{body{margin:10px}}</style></head><body>';
-  h+='<h1>'+esc(S.tournament.name)+'</h1><div class="sub">CricScore · cricscore.deepakdeon.in</div>';
+  '.champ{background:linear-gradient(90deg,#ffd21f,#ffb300);border-radius:12px;padding:14px;text-align:center;font-size:18px;font-weight:bold;margin-bottom:18px}'+
+  '.team{margin:14px 0}.team b{color:#0b3d5c;font-size:16px}.team p{margin:3px 0;color:#333;line-height:1.5}'+
+  '.pos{color:#1a9e4b;font-weight:bold}.neg{color:#d32f2f;font-weight:bold}'+
+  '.foot{text-align:center;color:#888;margin-top:26px;font-size:12px}.page{page-break-before:always}@media print{body{margin:10px}}</style></head><body>';
+  h+='<h1>'+esc(S.tournament.name)+'</h1><div class="sub">'+dt+'</div>';
   if(fin&&fin.winnerId)h+='<div class="champ">Champions: '+esc(teamName(S,fin.winnerId))+(tp.length&&tp[0].pts>0?'<br><span style="font-size:14px">Player of the Tournament: '+esc(tp[0].name)+' ('+esc(teamName(S,tp[0].teamId))+' · '+tp[0].pts+' pts)</span>':"")+'</div>';
-  h+='<div class="page"><h2>Teams & Players</h2>'+S.teams.map(function(t){
-    return '<h3 style="color:#0b3d5c;margin:16px 0 6px">'+esc(t.name)+' ('+t.players.length+' players)</h3>'+
-    tbl(["#","Player"],t.players.map(function(p,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(p)+'</td></tr>'}).join(""))}).join("")+'</div>';
+  h+='<h2>Teams & Players</h2>'+S.teams.map(function(t){
+    return '<div class="team"><b>'+esc(t.name)+'</b><p>'+t.players.map(esc).join(", ")+'</p></div>'}).join("");
   h+='<div class="page"><h2>Points Table</h2>'+tbl(["Team","P","W","L","T","NR","Pts","NRR"],rows.map(function(r){
-    return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.t+'</td><td>'+r.nr+'</td><td><b>'+r.pts+'</b></td><td>'+(r.nrr>=0?"+":"")+r.nrr.toFixed(3)+'</td></tr>'}).join(""))+'</div>';
-  h+='<div class="page"><h2>Matches</h2>'+tbl(["Match","Teams","Result","Player of the Match"],S.matches.map(function(m){
+    return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.t+'</td><td>'+r.nr+'</td><td><b>'+r.pts+'</b></td><td class="'+(r.nrr>0?"pos":r.nrr<0?"neg":"")+'">'+(r.nrr>=0?"+":"")+r.nrr.toFixed(3)+'</td></tr>'}).join(""))+'</div>';
+  h+='<div class="page"><h2>Matches & Results</h2>'+tbl(["Match","Teams","Result","Player of the Match"],S.matches.map(function(m){
     var p=playerOfMatch(m);
     return '<tr><td>'+esc(m.label||"")+'</td><td>'+esc(teamName(S,m.teamAId))+' vs '+esc(teamName(S,m.teamBId))+'</td><td>'+esc(m.result||m.status)+'</td><td>'+(p?esc(p.name)+' ('+p.pts+' pts)':"-")+'</td></tr>'}).join(""))+'</div>';
+  h+='<div class="page"><h2>Batting</h2>'+tbl(["#","Player","Team","Mat","Runs","HS","Avg","SR","4s","6s"],st.batting.map(function(p,i){
+    return '<tr><td>'+(i+1)+'</td><td><b>'+esc(p.name)+'</b></td><td>'+esc(teamName(S,p.teamId))+'</td><td>'+p.mat+'</td><td><b>'+p.runs+'</b></td><td>'+p.hs+'</td><td>'+(p.avg===null?"-":p.avg.toFixed(2))+'</td><td>'+p.sr.toFixed(1)+'</td><td>'+p.fours+'</td><td>'+p.sixes+'</td></tr>'}).join(""))+'</div>';
+  h+='<div class="page"><h2>Bowling</h2>'+tbl(["#","Player","Team","Mat","Overs","Wkts","Best","Econ","Avg"],st.bowling.map(function(p,i){
+    return '<tr><td>'+(i+1)+'</td><td><b>'+esc(p.name)+'</b></td><td>'+esc(teamName(S,p.teamId))+'</td><td>'+p.mat+'</td><td>'+p.overs+'</td><td><b>'+p.wkts+'</b></td><td>'+esc(p.best)+'</td><td>'+p.econ.toFixed(2)+'</td><td>'+(p.avg===null?"-":p.avg.toFixed(2))+'</td></tr>'}).join(""))+'</div>';
   var lb=[];
   function lbrow(label,p,val){if(p)lb.push('<tr><td>'+label+'</td><td><b>'+esc(p.name)+'</b></td><td>'+esc(teamName(S,p.teamId))+'</td><td><b>'+val+'</b></td></tr>')}
   if(st.batting.length)lbrow("Orange Cap · Most Runs",st.batting[0],st.batting[0].runs);
@@ -1217,11 +1223,7 @@ function downloadPdf(){
   var ec=st.bowling.filter(function(p){return p.legal>=6}).sort(function(x,y){return x.econ-y.econ})[0];
   if(ec)lbrow("Best Economy",ec,ec.econ.toFixed(2));
   if(tp.length&&tp[0].pts>0)lbrow("Most Valuable Player",tp[0],tp[0].pts+" pts");
-  h+='<div class="page"><h2>Leaderboards</h2>'+tbl(["Category","Player","Team","Figure"],lb.join(""));
-  h+='<h2>Batting</h2>'+tbl(["#","Player","Team","Mat","Runs","HS","Avg","SR","4s","6s"],st.batting.map(function(p,i){
-    return '<tr><td>'+(i+1)+'</td><td><b>'+esc(p.name)+'</b></td><td>'+esc(teamName(S,p.teamId))+'</td><td>'+p.mat+'</td><td><b>'+p.runs+'</b></td><td>'+p.hs+'</td><td>'+(p.avg===null?"-":p.avg.toFixed(2))+'</td><td>'+p.sr.toFixed(1)+'</td><td>'+p.fours+'</td><td>'+p.sixes+'</td></tr>'}).join(""));
-  h+='<h2>Bowling</h2>'+tbl(["#","Player","Team","Mat","Overs","Wkts","Best","Econ","Avg"],st.bowling.map(function(p,i){
-    return '<tr><td>'+(i+1)+'</td><td><b>'+esc(p.name)+'</b></td><td>'+esc(teamName(S,p.teamId))+'</td><td>'+p.mat+'</td><td>'+p.overs+'</td><td><b>'+p.wkts+'</b></td><td>'+esc(p.best)+'</td><td>'+p.econ.toFixed(2)+'</td><td>'+(p.avg===null?"-":p.avg.toFixed(2))+'</td></tr>'}).join(""))+'</div>';
+  h+='<div class="page"><h2>Leaderboards</h2>'+tbl(["Category","Player","Team","Figure"],lb.join(""))+'</div>';
   h+='<div class="foot">This app was made by Deon · deepakdeon.in</div></body></html>';
   var w=window.open("","_blank");
   if(!w){alert("Allow popups to download the PDF.");return}
