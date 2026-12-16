@@ -97,8 +97,8 @@ body.light .err{color:#b71c1c;background:#ffebee}
 .nowline .who{color:var(--muted);font-size:12px;display:block}
 .savebar{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;min-height:18px}
 .savebar .fail{color:var(--red);font-weight:700}
-.modal-bg{position:fixed;inset:0;background:rgba(2,8,18,.78);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
-.modal{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px;padding:20px 18px 26px;border:1px solid var(--line)}
+.modal-bg{position:fixed;inset:0;background:rgba(2,8,18,.78);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:14px;overflow-y:auto}
+.modal{background:var(--card);width:100%;max-width:560px;max-height:calc(100dvh - 28px);overflow-y:auto;border-radius:18px;padding:20px 18px 26px;border:1px solid var(--line);margin:auto 0}
 @media(min-width:640px){.modal-bg{align-items:center}.modal{border-radius:18px}}
 .modal h2{margin:0 0 16px;color:var(--gold);font-size:20px;text-align:center}
 .picklist button{display:block;width:100%;text-align:left;padding:14px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
