@@ -1049,6 +1049,25 @@ function showPinModal(msg){
     '<div id="pin-err"></div><div class="row mt10"><button class="btn ghost" id="pin-cancel">Cancel</button><button class="btn" id="pin-ok">Unlock</button></div>');
   setTimeout(function(){var i=$("pin-in");if(i)i.focus()},60);
   $("pin-cancel").onclick=closeModal;
+  var lockTimer=null;
+  function showLock(sec){
+    if(!sec||sec<=0)return;
+    var left=sec;
+    $("pin-in").disabled=true;$("pin-ok").disabled=true;
+    function tick(){
+      if(!$("pin-msg")){clearInterval(lockTimer);return}
+      var mm=Math.floor(left/60),ss=left%60;
+      $("pin-msg").textContent="Too many wrong PINs. Try again in "+(mm?mm+"m ":"")+ss+"s";
+      if(left<=0){clearInterval(lockTimer);$("pin-in").disabled=false;$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-msg").textContent="";$("pin-in").focus();return}
+      left--;
+    }
+    tick();lockTimer=setInterval(tick,1000);
+  }
+  function checkLock(){
+    api("/rest/v1/rpc/cric_pin_lock_seconds",{method:"POST",body:{p_code:CODE}})
+    .then(function(sec){showLock(+sec||0)}).catch(function(){});
+  }
+  checkLock();
   function go(){
     var pin=$("pin-in").value.trim();
     if(!pin)return;
@@ -1056,7 +1075,7 @@ function showPinModal(msg){
     api("/rest/v1/rpc/cric_verify_pin",{method:"POST",body:{p_code:CODE,p_pin:pin}})
     .then(function(ok){
       if(ok===true){setPin(pin);closeModal();mode="scorer";scorerTab="score";render()}
-      else{$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-msg").textContent="Wrong PIN";var pi=$("pin-in");pi.classList.remove("wrong");void pi.offsetWidth;pi.classList.add("wrong");pi.select()}
+      else{$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-msg").textContent="Wrong PIN";var pi=$("pin-in");pi.classList.remove("wrong");void pi.offsetWidth;pi.classList.add("wrong");pi.select();checkLock()}
     })
     .catch(function(){$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-err").innerHTML='<div class="err">Network error. Try again.</div>'});
   }
