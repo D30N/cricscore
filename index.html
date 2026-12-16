@@ -943,7 +943,7 @@ function render(){
       '<h3 style="color:var(--red)">Delete tournament</h3><p class="small">This permanently deletes this tournament and all its matches from the server. This cannot be undone.</p><button class="btn red" id="del-tourn">Delete this tournament</button>'+
       "</div></details>";
     app.innerHTML=h;renderSaveBar();
-    "lock-btn" in window;$("lock-btn").onclick=function(){var b=$("lock-btn");if(b.classList.contains("exiting"))return;b.textContent="Exiting...";b.classList.add("exiting");setTimeout(function(){setPin(null);mode="viewer";tab="live";window.__scorerSeen=false;render()},1000)};
+    "lock-btn" in window;$("lock-btn").onclick=function(){var b=$("lock-btn");if(b.classList.contains("exiting"))return;b.textContent="Exiting...";b.classList.add("exiting");setTimeout(function(){api("/rest/v1/rpc/cric_scorer_release",{method:"POST",body:{p_code:CODE,p_holder:scorerHolder()}}).catch(function(){});stopScorerBeat();setPin(null);mode="viewer";tab="live";window.__scorerSeen=false;render()},1000)};
     function admMsg(m,ok){var e=$("adm-msg");if(e)e.innerHTML='<div class="'+(ok?"ok":"err")+'">'+esc(m)+"</div>"}
     if($("adm-pin-btn"))$("adm-pin-btn").onclick=function(){
       var p=$("adm-pin").value.trim(),p2=$("adm-pin2").value.trim();
@@ -1005,7 +1005,7 @@ function render(){
       var b=$("unlock-btn");if(b.classList.contains("entering"))return;
       b.textContent="Entering...";b.classList.add("entering");
       setTimeout(function(){
-        if(getPin()){mode="scorer";scorerTab="score";render()}
+        if(getPin()){enterScorer(getPin())}
         else{render();showPinModal()}
       },1000);
     };
@@ -1042,6 +1042,25 @@ function sharePanelHtml(){
     '<a class="btn green" target="_blank" rel="noopener" href="'+esc(wa)+'">'+icn("whatsapp")+'WhatsApp share</a></div>'+
     '<button class="btn ghost block" id="share-close">Done! Set up teams & matches</button></div>';
 }
+
+function scorerHolder(){try{var h=localStorage.getItem("cric_holder");if(!h){h=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("cric_holder",h)}return h}catch(e){return "x"}}
+var scorerBeat=null;
+function startScorerBeat(){stopScorerBeat();scorerBeat=setInterval(function(){
+  if(mode!=="scorer"){stopScorerBeat();return}
+  api("/rest/v1/rpc/cric_scorer_heartbeat",{method:"POST",body:{p_code:CODE,p_holder:scorerHolder()}}).catch(function(){});
+},30000)}
+function stopScorerBeat(){if(scorerBeat)clearInterval(scorerBeat);scorerBeat=null}
+function enterScorer(pin,cb){
+  api("/rest/v1/rpc/cric_scorer_acquire",{method:"POST",body:{p_code:CODE,p_pin:pin,p_holder:scorerHolder()}})
+  .then(function(ok){
+    if(ok===true){setPin(pin);mode="scorer";scorerTab="score";startScorerBeat();render();if(cb)cb(true)}
+    else{
+      showModal("<h2>Scorer busy</h2><p>Another scorer is already scoring this tournament. Please wait until they exit, then try again.</p>"+
+      '<button class="btn block" onclick="closeModal()">OK</button>');
+      if(cb)cb(false);
+    }
+  }).catch(function(){setPin(pin);mode="scorer";scorerTab="score";render();if(cb)cb(true)});
+}
 function showPinModal(msg){
   showModal("<h2>"+icn("lock")+"Scorer PIN</h2>"+
     (msg?'<div class="err">'+esc(msg)+"</div>":"")+
@@ -1073,7 +1092,7 @@ function showPinModal(msg){
     $("pin-ok").disabled=true;$("pin-ok").textContent="Checking…";
     api("/rest/v1/rpc/cric_verify_pin",{method:"POST",body:{p_code:CODE,p_pin:pin}})
     .then(function(ok){
-      if(ok===true){setPin(pin);closeModal();mode="scorer";scorerTab="score";render()}
+      if(ok===true){closeModal();enterScorer(pin)}
       else{$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-msg").textContent="Wrong PIN";var pi=$("pin-in");pi.classList.remove("wrong");void pi.offsetWidth;pi.classList.add("wrong");pi.select();checkLock()}
     })
     .catch(function(){$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-err").innerHTML='<div class="err">Network error. Try again.</div>'});
@@ -1996,7 +2015,7 @@ function init(){
     rememberRecent(code,S.tournament.name);
     var fresh=false;
     try{fresh=sessionStorage.getItem("cric_share_"+code)==="1"}catch(e){}
-    if(getPin()){mode="scorer";scorerTab=fresh?"teams":"score"}
+    if(getPin()){mode="scorer";scorerTab=fresh?"teams":"score";api("/rest/v1/rpc/cric_scorer_acquire",{method:"POST",body:{p_code:CODE,p_pin:getPin(),p_holder:scorerHolder()}}).then(function(ok){if(ok===true)startScorerBeat();else{mode="viewer";render();showModal("<h2>Scorer busy</h2><p>Another scorer is already scoring this tournament. Please wait until they exit, then try again.</p><button class=\"btn block\" onclick=\"closeModal()\">OK</button>")}}).catch(function(){})}
     render();startPolling();
   }).catch(function(e){
     app.innerHTML='<div class="card"><div class="empty">Could not load. Check your internet.<br><span class="small">'+esc(e.message)+'</span></div>'+
