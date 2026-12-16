@@ -321,8 +321,8 @@ body.scorer-mode .card{border:1px solid rgba(46,196,182,.45)}
 body.light.scorer-mode .card{border:1px solid rgba(0,121,107,.35)}
 .scorernote{background:linear-gradient(90deg,#0e7c86,#2ec4b6);color:#fff!important;border-radius:12px;padding:10px;margin:12px 0 4px}
 .scorernote.anim{animation:scorerIn .45s ease}
-#lock-btn{transition:flex .55s ease,background-color .2s ease}
-#lock-btn.exiting{flex:3 1 0;background:#0e7c86;color:#fff}
+#lock-btn,#unlock-btn{transition:flex .55s ease,background-color .2s ease}
+#lock-btn.exiting,#unlock-btn.entering{flex:3 1 0;background:#0e7c86;color:#fff}
 body.light .scorernote{background:linear-gradient(90deg,#00796b,#26a69a)}
 @keyframes scorerIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 .scorernote{text-align:center;font-weight:700;color:var(--teal,#2ec4b6);margin:10px 0 2px;font-size:15px}
@@ -988,8 +988,12 @@ function render(){
     h+='<div id="content"></div>';
     app.innerHTML=h;
     if($("unlock-btn"))$("unlock-btn").onclick=function(){
-      if(getPin()){mode="scorer";scorerTab="score";render()}
-      else showPinModal();
+      var b=$("unlock-btn");if(b.classList.contains("entering"))return;
+      b.textContent="Entering scorer...";b.classList.add("entering");
+      setTimeout(function(){
+        if(getPin()){mode="scorer";scorerTab="score";render()}
+        else{render();showPinModal()}
+      },650);
     };
     bindTabs(false);
     if(tab==="live")renderLive();
@@ -1844,17 +1848,17 @@ function recordBall(m,inn,ball){
     return;
   }
   function afterBatter(){
-    if(ev.needBowler)changeBowler(m,inn,true);
+    if(ev.needBowler)setTimeout(function(){changeBowler(m,inn,true)},3000);
   }
   if(ev.needBatter){
     var outs=outPlayers(m,inn);
     var cands=playingOf(m,inn.battingTeamId).filter(function(p){
       return outs.indexOf(p)<0&&p!==inn.striker&&p!==inn.nonStriker;
     });
-    pickPlayer("New batter",cands,function(p){
+    setTimeout(function(){pickPlayer("New batter",cands,function(p){
       if(!inn.striker)inn.striker=p;else inn.nonStriker=p;
       scheduleSave();render();afterBatter();
-    });
+    })},3000);
   }else afterBatter();
 }
 function wicketFlow(m,inn){
