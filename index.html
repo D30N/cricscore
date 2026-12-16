@@ -318,6 +318,8 @@ nav.tabs button.scorerbtn{color:var(--teal,#2ec4b6)}
 body.light .scorernote,body.light nav.tabs button.scorerbtn{color:#00796b}
 #adm-pdf-btn{background:#c8e6c9;color:#1b5e20}
 #adm-pub-btn{background:#bbdefb;color:#0d47a1}
+.wk-anim{overflow:hidden;max-height:0;opacity:0;transition:max-height .35s ease,opacity .3s ease}
+.wk-anim.open{max-height:260px;opacity:1}
 .pinmask{-webkit-text-security:disc;text-security:disc}
 .homebtn{display:inline-block;margin:12px 0 0;padding:9px 16px;border-radius:999px;background:#1d3a5f;color:#ffd21f;font-weight:800;font-size:14px;text-decoration:none}
 body.light .homebtn{background:#dbeafe;color:#1e40af}
@@ -1842,50 +1844,50 @@ function wicketFlow(m,inn){
   if(!inn.striker||!inn.bowler)return;
   var types=["Bowled","Caught","Run Out","Stumped","Hit Wicket","Retired"];
   var sel={type:"Bowled",out:inn.striker,fielder:"",runs:0,ballType:"none"};
-  function draw(){
-    var needFielder=["Caught","Stumped","Run Out"].indexOf(sel.type)>=0;
-    var h="<h2>OUT - how?</h2><div class=\"radio-row\" id=\"wk-type\">"+
-      types.map(function(t){return '<button data-v="'+t+'" class="'+(sel.type===t?"on":"")+'">'+t+"</button>"}).join("")+"</div>";
-    if(sel.type==="Run Out"){
-      h+='<label>Who is out?</label><div class="radio-row" id="wk-out">'+
-        '<button data-v="'+esc(inn.striker)+'" class="'+(sel.out===inn.striker?"on":"")+'">'+esc(inn.striker)+" *</button>"+
-        '<button data-v="'+esc(inn.nonStriker)+'" class="'+(sel.out===inn.nonStriker?"on":"")+'">'+esc(inn.nonStriker)+"</button></div>"+
-        '<label>Runs completed before run out</label><div class="radio-row" id="wk-runs">'+
-        [0,1,2,3].map(function(r){return '<button data-v="'+r+'" class="'+(sel.runs===r?"on":"")+'">'+r+"</button>"}).join("")+"</div>";
-    }
-    if(needFielder){
-      h+='<label>Fielder</label><select id="wk-fielder"><option value="">- select -</option>'+
-        playingOf(m,inn.bowlingTeamId).map(function(p){
-          return '<option value="'+esc(p)+'"'+(sel.fielder===p?" selected":"")+">"+esc(p)+"</option>"}).join("")+"</select>";
-    }
-    if(sel.type==="Stumped"||sel.type==="Run Out"){
-      h+='<label>Ball type</label><div class="radio-row" id="wk-ball">'+
-        [["none","Normal"],["wd","Wide"],["nb","No ball"]].map(function(o){
-          return '<button data-v="'+o[0]+'" class="'+(sel.ballType===o[0]?"on":"")+'">'+o[1]+"</button>"}).join("")+"</div>";
-    }
-    h+='<div class="row mt10"><button class="btn ghost" onclick="closeModal()">Cancel</button>'+
-      '<button class="btn red" id="wk-ok">Confirm OUT</button></div>';
-    showModal(h);
-    function radio(id,cb){
-      var el=$(id);if(!el)return;
-      Array.prototype.forEach.call(el.querySelectorAll("button"),function(b){
-        b.onclick=function(){cb(b.dataset.v);draw()};
-      });
-    }
-    radio("wk-type",function(v){sel.type=v;if(v!=="Run Out"){sel.out=inn.striker;sel.runs=0}});
-    radio("wk-out",function(v){sel.out=v});
-    radio("wk-runs",function(v){sel.runs=+v});
-    radio("wk-ball",function(v){sel.ballType=v});
-    var f=$("wk-fielder");if(f)f.onchange=function(){sel.fielder=f.value};
-    $("wk-ok").onclick=function(){
-      var ball={batRuns:sel.type==="Run Out"?sel.runs:0,
-        extra:sel.ballType,extraRuns:sel.ballType==="none"?0:1,
-        wicket:{type:sel.type,outPlayer:sel.out,fielder:sel.fielder||null,runsCompleted:sel.runs}};
-      closeModal();
-      recordBall(m,inn,ball);
-    };
+  var h="<h2>OUT - how?</h2><div class=\"radio-row\" id=\"wk-type\">"+
+    types.map(function(t){return '<button data-v="'+t+'" class="'+(sel.type===t?"on":"")+'">'+t+"</button>"}).join("")+"</div>";
+  h+='<div class="wk-anim" id="wk-runout"><label>Who is out?</label><div class="radio-row" id="wk-out">'+
+    '<button data-v="'+esc(inn.striker)+'" class="on">'+esc(inn.striker)+' *</button>'+
+    '<button data-v="'+esc(inn.nonStriker)+'">'+esc(inn.nonStriker)+'</button></div>'+
+    '<label>Runs completed before run out</label><div class="radio-row" id="wk-runs">'+
+    [0,1,2,3].map(function(r){return '<button data-v="'+r+'" class="'+(r===0?"on":"")+'">'+r+"</button>"}).join("")+"</div></div>";
+  h+='<div class="wk-anim" id="wk-fielder-box"><label>Fielder</label><select id="wk-fielder"><option value="">- select -</option>'+
+    playingOf(m,inn.bowlingTeamId).map(function(p){
+      return '<option value="'+esc(p)+'">'+esc(p)+"</option>"}).join("")+"</select></div>";
+  h+='<div class="wk-anim" id="wk-ball-box"><label>Ball type</label><div class="radio-row" id="wk-ball">'+
+    [["none","Normal"],["wd","Wide"],["nb","No ball"]].map(function(o){
+      return '<button data-v="'+o[0]+'" class="'+(o[0]==="none"?"on":"")+'">'+o[1]+"</button>"}).join("")+"</div></div>";
+  h+='<div class="row mt10"><button class="btn ghost" onclick="closeModal()">Cancel</button>'+
+    '<button class="btn red" id="wk-ok">Confirm OUT</button></div>';
+  showModal(h);
+  function sync(){
+    Array.prototype.forEach.call($("wk-type").querySelectorAll("button"),function(b){
+      b.classList.toggle("on",b.dataset.v===sel.type)});
+    $("wk-runout").classList.toggle("open",sel.type==="Run Out");
+    $("wk-fielder-box").classList.toggle("open",["Caught","Stumped","Run Out"].indexOf(sel.type)>=0);
+    $("wk-ball-box").classList.toggle("open",sel.type==="Stumped"||sel.type==="Run Out");
   }
-  draw();
+  function radio(id,cb){
+    var el=$(id);if(!el)return;
+    Array.prototype.forEach.call(el.querySelectorAll("button"),function(b){
+      b.onclick=function(){
+        Array.prototype.forEach.call(el.querySelectorAll("button"),function(x){x.classList.toggle("on",x===b)});
+        cb(b.dataset.v);sync();
+      };
+    });
+  }
+  radio("wk-type",function(v){sel.type=v;if(v!=="Run Out"){sel.out=inn.striker;sel.runs=0}});
+  radio("wk-out",function(v){sel.out=v});
+  radio("wk-runs",function(v){sel.runs=+v});
+  radio("wk-ball",function(v){sel.ballType=v});
+  $("wk-fielder").onchange=function(){sel.fielder=this.value};
+  $("wk-ok").onclick=function(){
+    var ball={batRuns:sel.type==="Run Out"?sel.runs:0,
+      extra:sel.ballType,extraRuns:sel.ballType==="none"?0:1,
+      wicket:{type:sel.type,outPlayer:sel.out,fielder:sel.fielder||null,runsCompleted:sel.runs}};
+    closeModal();
+    recordBall(m,inn,ball);
+  };
 }
 function startSecondInnings(m){
   var inn1=m.innings[0];
