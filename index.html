@@ -314,6 +314,15 @@ body.light .bigbtn.sel{outline-color:#37474f}
 body.light .helpbtn{background:#dbeafe;color:#1e40af}
 .helpsteps{margin:6px 0 12px 20px;line-height:1.65}
 .red-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e53935;margin-right:8px;animation:pulse 1.2s infinite;vertical-align:middle}
+
+body.scorer-mode{background:linear-gradient(180deg,#062a30,var(--bg) 320px)}
+body.light.scorer-mode{background:linear-gradient(180deg,#d7f0ec,#eef4fb 320px)}
+body.scorer-mode .card{border:1px solid rgba(46,196,182,.45)}
+body.light.scorer-mode .card{border:1px solid rgba(0,121,107,.35)}
+.scorernote{background:linear-gradient(90deg,#0e7c86,#2ec4b6);color:#fff!important;border-radius:12px;padding:10px;margin:12px 0 4px;animation:scorerIn .45s ease}
+body.light .scorernote{background:linear-gradient(90deg,#00796b,#26a69a)}
+@keyframes scorerIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+body.scorer-mode #app{animation:scorerIn .35s ease}
 .scorernote{text-align:center;font-weight:700;color:var(--teal,#2ec4b6);margin:10px 0 2px;font-size:15px}
 nav.tabs button.scorerbtn{color:var(--teal,#2ec4b6)}
 body.light .scorernote,body.light nav.tabs button.scorerbtn{color:#00796b}
@@ -904,6 +913,7 @@ function createTournament(){
 function liveMatch(){return S.matches.filter(function(m){return m.status==="live"})[0]||null}
 function render(){
   if(!S)return;
+  document.body.classList.toggle("scorer-mode",mode==="scorer");
   var h='<div style="text-align:center"><a class="homebtn" href="./">&#8962; Home</a></div><h1 class="tname">'+esc(S.tournament.name)+'</h1><div class="sub">Code: <span class="codeval">'+esc(CODE)+'</span><button class="copyicon" id="code-copy" title="Copy code"><svg width="17" height="17" viewBox="0 -960 960 960" fill="currentColor"><path d="M360-240q-50 0-85-35t-35-85v-480q0-50 35-85t85-35h480q50 0 85 35t35 85v480q0 50-35 85t-85 35H360Zm0-80h480v-480H360v480ZM120-80q-50 0-85-35t-35-85v-560h80v560h560v80H120Zm240-240v-480 480Z"/></svg></button></div>';
   var showShare=false;
   try{showShare=sessionStorage.getItem("cric_share_"+CODE)==="1"}catch(e){}
