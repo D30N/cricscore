@@ -1587,7 +1587,7 @@ function renderScorerMatches(){
     h+='<div class="card"><div class="empty">Add at least 2 teams first (Teams tab).</div></div>';
   }else{
     h+='<div class="card"><h2>'+icn("matches")+'Create match</h2>'+
-      '<label>Label (optional)</label><input id="cm-label" placeholder="e.g. Semi Final, Match 3" maxlength="50">'+
+      '<label>Label (optional)</label><input id="cm-label" placeholder="e.g. Semi Final" maxlength="50">'+
       '<div class="row"><div><label>Team A</label><select id="cm-a">'+teamOptions(S.teams[0].id)+'</select></div>'+
       '<div><label>Team B</label><select id="cm-b">'+teamOptions(S.teams[1].id)+'</select></div>'+
       '<div><label>Overs</label><input id="cm-overs" type="number" min="1" max="50" value="'+S.tournament.defaultOvers+'"></div></div>'+
