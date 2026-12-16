@@ -1056,8 +1056,7 @@ function showPinModal(msg){
     $("pin-in").disabled=true;$("pin-ok").disabled=true;
     function tick(){
       if(!$("pin-msg")){clearInterval(lockTimer);return}
-      var mm=Math.floor(left/60),ss=left%60;
-      $("pin-msg").textContent="Too many wrong PINs. Try again in "+(mm?mm+"m ":"")+ss+"s";
+      $("pin-msg").textContent="Too many wrong PINs. Try again in "+left+"s";
       if(left<=0){clearInterval(lockTimer);$("pin-in").disabled=false;$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-msg").textContent="";$("pin-in").focus();return}
       left--;
     }
