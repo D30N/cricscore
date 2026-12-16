@@ -954,7 +954,7 @@ function render(){
     h+='<div id="content"></div>';
     app.innerHTML=h;
     $("unlock-btn").onclick=function(){
-      if(getPin()){mode="scorer";scorerTab=liveMatch()?"score":"matches";render()}
+      if(getPin()){mode="scorer";scorerTab="score";render()}
       else showPinModal();
     };
     bindTabs(false);
@@ -1004,7 +1004,7 @@ function showPinModal(msg){
     $("pin-ok").disabled=true;$("pin-ok").textContent="Checking…";
     api("/rest/v1/rpc/cric_verify_pin",{method:"POST",body:{p_code:CODE,p_pin:pin}})
     .then(function(ok){
-      if(ok===true){setPin(pin);closeModal();mode="scorer";scorerTab=liveMatch()?"score":"matches";render()}
+      if(ok===true){setPin(pin);closeModal();mode="scorer";scorerTab="score";render()}
       else{$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-msg").textContent="Wrong PIN";var pi=$("pin-in");pi.classList.remove("wrong");void pi.offsetWidth;pi.classList.add("wrong");pi.select()}
     })
     .catch(function(){$("pin-ok").disabled=false;$("pin-ok").textContent="Unlock";$("pin-err").innerHTML='<div class="err">Network error. Try again.</div>'});
@@ -1924,7 +1924,7 @@ function init(){
     rememberRecent(code,S.tournament.name);
     var fresh=false;
     try{fresh=sessionStorage.getItem("cric_share_"+code)==="1"}catch(e){}
-    if(getPin()){mode="scorer";scorerTab=fresh?"teams":(liveMatch()?"score":"matches")}
+    if(getPin()){mode="scorer";scorerTab=fresh?"teams":"score"}
     render();startPolling();
   }).catch(function(e){
     app.innerHTML='<div class="card"><div class="empty">Could not load. Check your internet.<br><span class="small">'+esc(e.message)+'</span></div>'+
