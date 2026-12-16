@@ -705,7 +705,7 @@ function startPolling(){
         lastUpdated=row.updated_at;S=normalizeState(row);render();
       }
     }).catch(function(){});
-  },2000);
+  },3000);
 }
 function stopPolling(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;if(viewerTimer)clearInterval(viewerTimer);viewerTimer=null}
 function viewerId(){
