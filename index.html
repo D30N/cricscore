@@ -832,8 +832,8 @@ function renderHome(){
     '<p class="small">Create your tournament, score ball by ball from your phone, and share one link. Everyone can watch live - no app, no login, no payment.</p>'+
     '<label>Tournament name</label><input id="ct-name" placeholder="e.g. EJ Super League 2027" maxlength="80">'+
     '<div class="row">'+
-    '<div><label>Scorer PIN (4–8 digits)</label><input id="ct-pin" type="text" class="pinmask" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div>'+
-    '<div><label>Confirm PIN</label><input id="ct-pin2" type="text" class="pinmask" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div></div>'+
+    '<div><label>Scorer PIN (4–8 digits)</label><input id="ct-pin" type="text" class="pinmask" name="cricpin" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div>'+
+    '<div><label>Confirm PIN</label><input id="ct-pin2" type="text" class="pinmask" name="cricpin" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div></div>'+
     '<p class="small">Share the PIN only with your scorers. Viewers need only the link.</p>'+
     '<div id="ct-err"></div><button class="btn block" id="ct-btn">Create Tournament</button></div>';
   h+='<button class="helpbtn" id="bb-help">Help</button>';
@@ -932,8 +932,8 @@ function render(){
       '<button class="scorerbtn" id="lock-btn">Exit Scorer</button></nav>';
     h+='<div id="savebar" class="savebar"></div><div id="content"></div>';
     h+='<details style="margin:4px 2px 14px"><summary style="cursor:pointer;color:var(--gold);font-weight:700;font-size:15px;list-style:none">▸ Admin tools</summary><div class="card" style="margin-top:8px">'+
-      (isCreatorDevice()?'<h3>Change scorer PIN</h3><div class="row"><div><label>New PIN (4-8 digits)</label><input id="adm-pin" type="text" class="pinmask" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div>'+
-      '<div><label>Confirm new PIN</label><input id="adm-pin2" type="text" class="pinmask" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div></div>'+
+      (isCreatorDevice()?'<h3>Change scorer PIN</h3><div class="row"><div><label>New PIN (4-8 digits)</label><input id="adm-pin" type="text" class="pinmask" name="cricpin" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div>'+
+      '<div><label>Confirm new PIN</label><input id="adm-pin2" type="text" class="pinmask" name="cricpin" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"></div></div>'+
       '<button class="btn block" id="adm-pin-btn">Change PIN</button>':"")+
       '<h3>Download data</h3><p class="small">PDF with points table, matches, batting and bowling stats.</p><button class="btn block" id="adm-pdf-btn">Download PDF</button>'+
       '<h3>Public listing</h3><p class="small">Show this tournament under Ongoing Tournaments on the CricScore home page, with live scores.</p>'+
@@ -1045,7 +1045,7 @@ function showPinModal(msg){
   showModal("<h2>"+icn("lock")+"Scorer PIN</h2>"+
     (msg?'<div class="err">'+esc(msg)+"</div>":"")+
     '<p class="small">Enter the tournament PIN to score matches.</p>'+
-    '<div class="pinwrong" id="pin-msg"></div><label>PIN</label><input id="pin-in" type="text" class="pinmask" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other">'+
+    '<div class="pinwrong" id="pin-msg"></div><label>PIN</label><input id="pin-in" type="text" class="pinmask" name="cricpin" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other">'+
     '<div id="pin-err"></div><div class="row mt10"><button class="btn ghost" id="pin-cancel">Cancel</button><button class="btn" id="pin-ok">Unlock</button></div>');
   setTimeout(function(){var i=$("pin-in");if(i)i.focus()},60);
   $("pin-cancel").onclick=closeModal;
