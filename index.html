@@ -1181,37 +1181,84 @@ function downloadPdf(){
   var st=playerStats(S),rows=pointsTable(S),tp=tournamentPoints();
   var fin=S.matches.filter(function(m){return m.status==="completed"&&/^final/i.test(m.label||"")})[0];
   var dt=new Date(fin&&fin.createdAt?fin.createdAt:Date.now()).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
-  function tbl(head,body){return '<table><tr>'+head.map(function(x){return '<th>'+x+'</th>'}).join("")+'</tr>'+body+'</table>'}
-  var h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(S.tournament.name)+'</title><style>'+
-  'body{font-family:Arial,sans-serif;margin:24px;color:#12233d}h1{color:#0b3d5c;text-align:center;margin:0;font-size:30px}'+
-  '.sub{text-align:center;color:#666;margin:6px 0 18px}h2{background:linear-gradient(90deg,#0b3d5c,#0e7c86);color:#fff;padding:8px 12px;border-radius:8px;font-size:17px;margin:0 0 10px}'+
-  'table{width:100%;border-collapse:collapse;font-size:13px}th{background:#ffd21f;color:#12233d;padding:7px;text-align:left}'+
-  'td{padding:6px 7px;border-bottom:1px solid #e3e8ef}tr:nth-child(even) td{background:#f2f7fb}'+
-  '.champ{background:linear-gradient(90deg,#ffd21f,#ffb300);border-radius:12px;padding:14px;text-align:center;font-size:18px;font-weight:bold;margin-bottom:18px}'+
-  '.team{margin:14px 0}.team b{color:#0b3d5c;font-size:16px}.team p{margin:3px 0;color:#333;line-height:1.5}'+
-  '.pos{color:#1a9e4b;font-weight:bold}.neg{color:#d32f2f;font-weight:bold}'+
-  '.foot{text-align:center;color:#888;margin-top:26px;font-size:12px}.page{page-break-before:always}@media print{body{margin:10px}}</style></head><body>';
-  h+='<h1>'+esc(S.tournament.name)+'</h1><div class="sub">'+dt+'</div>';
-  if(fin&&fin.winnerId)h+='<div class="champ">Champions: '+esc(teamName(S,fin.winnerId))+(tp.length&&tp[0].pts>0?'<br><span style="font-size:14px">Player of the Tournament: '+esc(tp[0].name)+' ('+esc(teamName(S,tp[0].teamId))+' · '+tp[0].pts+' pts)</span>':"")+'</div>';
-  h+='<h2>Teams & Players</h2>'+S.teams.map(function(t){
-    return '<div class="team"><b>'+esc(t.name)+'</b><p>'+t.players.map(esc).join(", ")+'</p></div>'}).join("");
-  h+='<div class="page"><h2>Points Table</h2>'+tbl(["Team","P","W","L","T","NR","Pts","NRR"],rows.map(function(r){
-    return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.t+'</td><td>'+r.nr+'</td><td><b>'+r.pts+'</b></td><td class="'+(r.nrr>0?"pos":r.nrr<0?"neg":"")+'">'+(r.nrr>=0?"+":"")+r.nrr.toFixed(3)+'</td></tr>'}).join(""))+'</div>';
-  h+='<div class="page"><h2>Matches & Results</h2>'+tbl(["Match","Teams","Result","Player of the Match"],S.matches.map(function(m){
+  var pages=[],cur=null;
+  function page(){cur={ops:[],y:800};pages.push(cur);return cur}
+  function esc2(t){return String(t==null?"":t).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)").replace(/[^\x20-\x7E]/g,"-")}
+  function text(x,y,t,size,bold,color,align){
+    var w=String(t).length*size*(bold?0.58:0.52);
+    if(align==="c")x=x-w/2; if(align==="r")x=x-w;
+    cur.ops.push(color+" BT /"+(bold?"F2":"F1")+" "+size+" Tf "+x.toFixed(1)+" "+y.toFixed(1)+" Td ("+esc2(t)+") Tj ET");
+  }
+  function rect(x,y,w,h,color){cur.ops.push(color+" "+x+" "+y+" "+w+" "+h+" re f")}
+  var NAVY="0.04 0.24 0.36 rg",TEAL="0.05 0.49 0.53 rg",GOLD="1 0.82 0.12 rg",AMBER="1 0.70 0 rg",
+      INK="0.07 0.14 0.24 rg",GREY="0.45 0.45 0.45 rg",WHITE="1 1 1 rg",ROW="0.95 0.97 0.98 rg",
+      GREEN="0.10 0.62 0.29 rg",RED="0.83 0.18 0.18 rg";
+  function h2(t){rect(40,cur.y-24,515,26,NAVY);text(50,cur.y-16,t,14,true,WHITE);cur.y-=44}
+  function tbl(head,body,widths,colors){
+    rect(40,cur.y-16,515,18,GOLD);
+    var x=40;head.forEach(function(hd,i){text(x+4,cur.y-11,hd,9,true,INK);x+=widths[i]});
+    cur.y-=18;
+    body.forEach(function(r,i){
+      if(cur.y<60){page();cur.y=800}
+      if(i%2)rect(40,cur.y-14,515,16,ROW);
+      var x=40;r.forEach(function(c,j){
+        var col=(colors&&colors[i+","+j])||INK;
+        text(x+4,cur.y-9,String(c).slice(0,42),9,j===0||j===1,col);x+=widths[j]});
+      cur.y-=16;
+    });
+    cur.y-=10;
+  }
+  page();
+  text(297,cur.y,S.tournament.name,26,true,NAVY,"c");cur.y-=24;
+  text(297,cur.y,dt,12,false,GREY,"c");cur.y-=34;
+  if(fin&&fin.winnerId){
+    rect(40,cur.y-44,515,52,AMBER);
+    text(297,cur.y-14,"Champions: "+teamName(S,fin.winnerId),16,true,INK,"c");
+    if(tp.length&&tp[0].pts>0)text(297,cur.y-34,"Player of the Tournament: "+tp[0].name+" ("+teamName(S,tp[0].teamId)+" - "+tp[0].pts+" pts)",11,true,INK,"c");
+    cur.y-=72;
+  }
+  h2("Teams & Players");
+  S.teams.forEach(function(t){
+    text(40,cur.y,t.name,12,true,NAVY);cur.y-=16;
+    var names=t.players.join(", "),line="";
+    names.split(" ").forEach(function(wd){
+      if((line+" "+wd).length>105){text(40,cur.y,line,10,false,INK);cur.y-=14;line=wd}
+      else line=line?line+" "+wd:wd;
+    });
+    if(line){text(40,cur.y,line,10,false,INK);cur.y-=14}
+    cur.y-=8;
+  });
+  page();h2("Points Table");
+  var pc={};
+  tbl(["Team","P","W","L","T","NR","Pts","NRR"],rows.map(function(r,i){
+    pc[i+",7"]=r.nrr>0?GREEN:r.nrr<0?RED:INK;
+    return [r.name,r.p,r.w,r.l,r.t,r.nr,r.pts,(r.nrr>=0?"+":"")+r.nrr.toFixed(3)];
+  }),[200,40,40,40,40,45,50,60],pc);
+  page();h2("Matches & Results");
+  S.matches.forEach(function(m){
+    if(cur.y<90){page();cur.y=800}
+    text(40,cur.y,(m.label||"")+": "+teamName(S,m.teamAId)+" vs "+teamName(S,m.teamBId),10,true,NAVY);cur.y-=15;
+    text(40,cur.y,m.result||m.status,10,false,INK);cur.y-=15;
     var p=playerOfMatch(m);
-    return '<tr><td>'+esc(m.label||"")+'</td><td>'+esc(teamName(S,m.teamAId))+' vs '+esc(teamName(S,m.teamBId))+'</td><td>'+esc(m.result||m.status)+'</td><td>'+(p?esc(p.name)+' ('+p.pts+' pts)':"-")+'</td></tr>'}).join(""))+'</div>';
-  h+='<div class="page"><h2>Batting</h2>'+tbl(["#","Player","Team","Mat","Runs","HS","Avg","SR","4s","6s"],st.batting.map(function(p,i){
-    return '<tr><td>'+(i+1)+'</td><td><b>'+esc(p.name)+'</b></td><td>'+esc(teamName(S,p.teamId))+'</td><td>'+p.mat+'</td><td><b>'+p.runs+'</b></td><td>'+p.hs+'</td><td>'+(p.avg===null?"-":p.avg.toFixed(2))+'</td><td>'+p.sr.toFixed(1)+'</td><td>'+p.fours+'</td><td>'+p.sixes+'</td></tr>'}).join(""))+'</div>';
-  h+='<div class="page"><h2>Bowling</h2>'+tbl(["#","Player","Team","Mat","Overs","Wkts","Best","Econ","Avg"],st.bowling.map(function(p,i){
-    return '<tr><td>'+(i+1)+'</td><td><b>'+esc(p.name)+'</b></td><td>'+esc(teamName(S,p.teamId))+'</td><td>'+p.mat+'</td><td>'+p.overs+'</td><td><b>'+p.wkts+'</b></td><td>'+esc(p.best)+'</td><td>'+p.econ.toFixed(2)+'</td><td>'+(p.avg===null?"-":p.avg.toFixed(2))+'</td></tr>'}).join(""))+'</div>';
+    text(40,cur.y,"Player of the Match: "+(p?p.name+" ("+p.pts+" pts)":"-"),10,false,INK);cur.y-=24;
+  });
+  page();h2("Batting");
+  tbl(["#","Player","Team","Mat","Runs","HS","Avg","SR","4s","6s"],st.batting.map(function(p,i){
+    return [i+1,p.name,teamName(S,p.teamId),p.mat,p.runs,p.hs,p.avg===null?"-":p.avg.toFixed(2),p.sr.toFixed(1),p.fours,p.sixes];
+  }),[25,110,140,35,50,35,45,45,30,30]);
+  page();h2("Bowling");
+  tbl(["#","Player","Team","Mat","Overs","Wkts","Best","Econ","Avg"],st.bowling.map(function(p,i){
+    return [i+1,p.name,teamName(S,p.teamId),p.mat,p.overs,p.wkts,p.best,p.econ.toFixed(2),p.avg===null?"-":p.avg.toFixed(2)];
+  }),[25,110,140,35,50,45,50,50,50]);
+  page();h2("Leaderboards");
   var lb=[];
-  function lbrow(label,p,val){if(p)lb.push('<tr><td>'+label+'</td><td><b>'+esc(p.name)+'</b></td><td>'+esc(teamName(S,p.teamId))+'</td><td><b>'+val+'</b></td></tr>')}
-  if(st.batting.length)lbrow("Orange Cap · Most Runs",st.batting[0],st.batting[0].runs);
-  if(st.bowling.length&&st.bowling[0].wkts>0)lbrow("Purple Cap · Most Wickets",st.bowling[0],st.bowling[0].wkts);
+  function lbrow(label,p,val){if(p)lb.push([label,p.name,teamName(S,p.teamId),val])}
+  if(st.batting.length)lbrow("Orange Cap - Most Runs",st.batting[0],st.batting[0].runs);
+  if(st.bowling.length&&st.bowling[0].wkts>0)lbrow("Purple Cap - Most Wickets",st.bowling[0],st.bowling[0].wkts);
   var hs=st.batting.slice().sort(function(x,y){return y.hs-x.hs||y.runs-x.runs})[0];
-  if(hs&&hs.hs>0)lbrow("Best Batter · Highest Score",hs,hs.hs+(hs.outs<hs.inns?"*":""));
+  if(hs&&hs.hs>0)lbrow("Best Batter - Highest Score",hs,hs.hs+(hs.outs<hs.inns?"*":""));
   var bf=st.bowling.filter(function(p){return p.wkts>0}).sort(function(x,y){return y.bestW-x.bestW||x.bestR-y.bestR})[0];
-  if(bf)lbrow("Best Bowler · Best Figures",bf,bf.best);
+  if(bf)lbrow("Best Bowler - Best Figures",bf,bf.best);
   var ar=tp.filter(function(p){return p.runs>0&&p.wkts>0})[0];
   if(ar)lbrow("Best All-Rounder",ar,ar.pts+" pts");
   var six=st.batting.slice().sort(function(x,y){return y.sixes-x.sixes})[0];
@@ -1223,12 +1270,39 @@ function downloadPdf(){
   var ec=st.bowling.filter(function(p){return p.legal>=6}).sort(function(x,y){return x.econ-y.econ})[0];
   if(ec)lbrow("Best Economy",ec,ec.econ.toFixed(2));
   if(tp.length&&tp[0].pts>0)lbrow("Most Valuable Player",tp[0],tp[0].pts+" pts");
-  h+='<div class="page"><h2>Leaderboards</h2>'+tbl(["Category","Player","Team","Figure"],lb.join(""))+'</div>';
-  h+='<div class="foot">This app was made by Deon · deepakdeon.in</div></body></html>';
-  var w=window.open("","_blank");
-  if(!w){alert("Allow popups to download the PDF.");return}
-  w.document.write(h);w.document.close();
-  setTimeout(function(){w.focus();w.print()},400);
+  tbl(["Category","Player","Team","Figure"],lb,[190,130,130,65]);
+  text(297,36,"This app was made by Deon - deepakdeon.in",9,false,GREY,"c");
+  var objs=[];
+  function obj(body){objs.push(body);return objs.length}
+  var font1=obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  var font2=obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+  var pageIds=[];
+  pages.forEach(function(pg){
+    var stream=pg.ops.join("\n");
+    var cid=obj("<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream");
+    pageIds.push({cid:cid});
+  });
+  var pagesId=objs.length+pageIds.length+1;
+  pageIds.forEach(function(p){
+    p.pid=obj("<< /Type /Page /Parent "+pagesId+" 0 R /MediaBox [0 0 595 842] /Contents "+p.cid+" 0 R /Resources << /Font << /F1 "+font1+" 0 R /F2 "+font2+" 0 R >> >> >>");
+  });
+  obj("<< /Type /Pages /Kids ["+pageIds.map(function(p){return p.pid+" 0 R"}).join(" ")+"] /Count "+pageIds.length+" >>");
+  var catalog=obj("<< /Type /Catalog /Pages "+pagesId+" 0 R >>");
+  var pdf="%PDF-1.4\n",offsets=[0];
+  objs.forEach(function(body,i){
+    offsets.push(pdf.length);
+    pdf+=(i+1)+" 0 obj\n"+body+"\nendobj\n";
+  });
+  var xref=pdf.length;
+  pdf+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n";
+  for(var i=1;i<=objs.length;i++)pdf+=("0000000000"+offsets[i]).slice(-10)+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+(objs.length+1)+" /Root "+catalog+" 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  var blob=new Blob([pdf],{type:"application/pdf"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=S.tournament.name.replace(/[^\w\- ]/g,"")+".pdf";
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
 }
 function renderPoints(){
   var rows=pointsTable(S);
