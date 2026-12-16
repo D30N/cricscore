@@ -960,7 +960,7 @@ function render(){
     };
     $("adm-pdf-btn").onclick=downloadPdf;
     $("del-tourn").onclick=function(){
-      showModal("<h2>Delete tournament?</h2><p>\""+esc(S.tournament.name)+"\" will be hidden and permanently removed after 30 days.</p>"+
+      showModal("<h2>Delete tournament?</h2><p>\""+esc(S.tournament.name)+"\" will be permanently deleted. This cannot be undone.</p>"+
         '<p class="small">To confirm, type the tournament code <b>'+esc(CODE)+'</b> below.</p>'+
         '<input id="del-code" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:3px;font-weight:800">'+
         '<div class="pinwrong" id="del-err"></div>'+
