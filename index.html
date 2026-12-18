@@ -902,7 +902,7 @@ function createTournament(){
   if(pin!==pin2)return err("PINs do not match.");
   var btn=$("ct-btn");btn.disabled=true;btn.textContent="Creating…";
   var state={tournament:{name:name,defaultOvers:overs,public:true},teams:[],matches:[]};
-  api("/rest/v1/rpc/cric_create_tournament",{method:"POST",body:{p_name:name,p_pin:pin,p_state:state}})
+  api("/rest/v1/rpc/cric_create_tournament",{method:"POST",body:{p_name:name,p_pin:pin,p_state:state,p_device:(navigator.userAgent||"")+" | "+(navigator.language||"")+" | "+screen.width+"x"+screen.height}})
   .then(function(res){
     var code=res&&(res.code||(Array.isArray(res)&&res[0]&&res[0].code));
     if(!code)throw new Error("No code returned");
