@@ -869,8 +869,10 @@ function renderHome(){
   h+='</div>';
   app.innerHTML=h;
   loadOngoing();
-  var secTimer=null;
+  var secTimer=null,curSec="ong";
   function showSec(which){
+    if(which===curSec)return;
+    curSec=which;
     $("bb-ong").classList.toggle("sel",which==="ong");
     $("bb-cre").classList.toggle("sel",which==="cre");
     $("bb-open").classList.toggle("sel",which==="open");
