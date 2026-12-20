@@ -1552,6 +1552,7 @@ function showPlayer(tid,name){
 function renderStats(){
   var st=playerStats(S),h="";
   h+='<button class="btn block" id="lb-btn" style="margin:14px 0 0">'+(window.__showLB?"Hide Leaderboards":"Leaderboards")+"</button>";
+  h+='<p class="small" style="text-align:center;margin:6px 0 0">Orange Cap, Purple Cap, Best Batter, Best Bowler, Most Sixes, Most Fours and more</p>';
   if(window.__showLB)h+=leaderboardsHtml(st);
   h+='<div class="card"><h2>'+icn("bat")+'Batting</h2>';
   if(!st.batting.length)h+='<div class="empty">No batting stats yet.</div>';
